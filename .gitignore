@@ -36,3 +36,4 @@ nosetests.xml
 .**/**/.pytest_cache
 .**/**/.mypy_cache
 config.py
+env
