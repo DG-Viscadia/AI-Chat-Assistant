@@ -1,0 +1,458 @@
+/* ===== AccessManagement.css ===== */
+
+/* ==== Layout + tokens ==== */
+
+/*Uses global layout tokens declared in UserManagement.css :root
+   (e.g., --left-pct, --divider-gap, --left-pad-r, --right-pad-l, etc.)
+*/
+
+/* Shell: left | divider | right with equal gap */
+.am-shell {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--header-h) + 0px);
+  bottom: calc(var(--footer-h) + 0px);
+  padding-left: var(--content-pad-l);
+  padding-right: var(--content-pad-r);
+  padding-top: clamp(8px, 1.2vh, 16px);
+  padding-bottom: clamp(6px, 1vh, 12px);
+  overflow: hidden;
+
+  display: grid;
+  /* 👇 left | divider | right */
+  grid-template-columns: var(--left-pct) 1px calc(100% - var(--left-pct) - 1px);
+  column-gap: var(--divider-gap);
+  align-items: stretch;
+}
+
+/* Left column */
+.am-left {
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--left-pad-top) var(--left-pad-r) 4px var(--left-pad-l);
+  margin-left: var(--left-nudge);
+}
+
+/* Divider */
+.am-divider {
+  grid-column: 2;
+  background: var(--border);
+  width: 1px;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Right column */
+.am-right {
+  grid-column: 3;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  /* Parent handles horizontal scroll for both toolbar and table; inner panels manage vertical scroll */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-left: var(--right-pad-l);
+  padding-right: var(--right-pad-r);
+}
+
+/* Table wrapper fills remaining height; inner table body scrolls */
+.am-table-wrap {
+  margin-top: var(--right-table-top-gap);
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  /* Let parent manage horizontal scroll; table handles vertical scroll if needed */
+  overflow: visible;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Dim while editing */
+.am-right.is-dimmed {
+  filter: blur(0.3px);
+  opacity: .6;
+  pointer-events: none;
+  transition: filter .15s ease, opacity .15s ease;
+}
+
+/* ===== Left header ===== */
+.am-left__hdr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.am-left__hdr--center {
+  justify-content: center;
+  text-align: center;
+}
+
+.am-left__glyph {
+  color: var(--brand-primary);
+  width: 24px;
+  height: 24px;
+}
+
+.am-left__title {
+  color: var(--brand-primary);
+  font-weight: 700;
+  font-size: 24px;
+}
+
+/* ===== Left form ===== */
+.am-field {
+  display: block;
+  margin-bottom: 18px;
+}
+
+.am-input {
+  width: 100%;
+  background: var(--input-bg);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 11px 12px;
+  outline: none;
+  color: var(--data-ink);
+  font-size: var(--base-font);
+  /* 👈 matches table body */
+}
+
+.am-input::placeholder {
+  color: var(--placeholder);
+}
+
+.am-input:focus {
+  border-bottom-color: #d8dce3;
+  background: #f8f9fb;
+}
+
+.am-input.is-invalid,
+.am-advselect__head.is-invalid {
+  border-bottom-color: #ef4444;
+}
+
+.am-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #b91c1c;
+}
+
+.am-advselect {
+  position: relative;
+}
+
+.am-advselect__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: var(--input-bg);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 11px 12px;
+  color: var(--data-ink);
+  cursor: pointer;
+  font-size: var(--base-font);
+  /* 👈 same as inputs/table */
+}
+
+.am-advselect__head.is-placeholder {
+  color: var(--placeholder);
+}
+
+.am-advselect__head span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Dropdown portals (shared) */
+.popup-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+.popup-backdrop {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  pointer-events: auto;
+  border: 0;
+}
+
+.popup-menu {
+  position: fixed;
+  pointer-events: auto;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .12);
+  overflow: auto;
+  max-height: min(320px, 50vh);
+  font-size: var(--base-font)
+}
+
+.popup-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  background: #fff;
+  color: #6b7280;
+  border: 0;
+  cursor: pointer;
+  font-size: var(--base-font)
+}
+
+.popup-option:hover {
+  color: #bd302b;
+  background: #fff;
+  font-size: var(--base-font)
+}
+
+.popup-option[aria-selected="true"] {
+  font-weight: 500;
+  color: #bd302b
+}
+
+/* ===== CTAs ===== */
+.am-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  justify-content: center;
+}
+
+.am-cta-row.is-edit {
+  justify-content: space-between;
+}
+
+.am-confirm {
+  min-width: 132px;
+  height: 34px;
+  padding: 0 18px;
+  font-size: 15px;
+  border: 1px solid var(--brand-primary);
+  border-radius: 9999px;
+  background: var(--brand-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.am-confirm:hover {
+  filter: brightness(0.98);
+}
+
+.am-confirm:active {
+  filter: brightness(0.95);
+}
+
+.am-cancel {
+  min-width: 132px;
+  height: 34px;
+  padding: 0 18px;
+  font-size: 15px;
+  border: 1px solid #d1d5db;
+  border-radius: 9999px;
+  background: #fff;
+  color: #374151;
+  font-weight: 600;
+}
+
+/* ===== Toolbar / search ===== */
+.am-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: var(--toolbar-top-gap) 0 var(--toolbar-bottom-gap);
+}
+
+.am-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  padding: 6px 12px;
+  background: #fff;
+  width: clamp(320px, 24vw, 320px);
+  min-width: 180px;
+}
+
+.am-search input {
+  border: 0;
+  outline: 0;
+  width: 100%;
+  font-size: var(--base-font);
+}
+
+.am-search svg {
+  color: #9ca3af;
+}
+
+.segpill {
+  --pad: 0px;
+  /* so top/left: var(--pad) resolves */
+  position: relative;
+  /* anchor for the absolute thumb */
+  overflow: visible;
+  /* let the shadow show */
+}
+
+/* no underline */
+.segpill__tab {
+  position: relative;
+  z-index: 2;
+}
+
+/* let the side shadow render outside */
+/* side-only curved shadow (no top/bottom halo) */
+
+.segpill__thumb {
+  position: absolute;
+  z-index: 1;
+  left: var(--pad);
+  top: var(--pad);
+  width: 50%;
+  height: 100%;
+  background: #fff;
+  border-radius: 9999px;
+  transform: translateX(var(--x, 0%));
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+  box-shadow: none;
+  filter: none;
+}
+
+/* the shadow “emitter”: a 1px rounded bar with only-horizontal blur */
+.segpill__thumb::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  /* slight trim for curved look */
+  width: 1px;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+/* User Management (left active) → RIGHT teardrop */
+.segpill.is-left {
+  --x: 0%;
+}
+
+.segpill.is-left .segpill__thumb::after {
+  left: 100%;
+  box-shadow:
+    22px 0 28px rgba(0, 0, 0, .18),
+    10px 0 16px rgba(0, 0, 0, .12),
+    4px 0 8px rgba(0, 0, 0, .10);
+}
+
+/* Access Management (right active) → LEFT teardrop */
+.segpill.is-right {
+  --x: 100%;
+}
+
+.segpill.is-right .segpill__thumb::after {
+  right: 100%;
+  box-shadow:
+    -22px 0 28px rgba(0, 0, 0, .18),
+    -10px 0 16px rgba(0, 0, 0, .12),
+    -4px 0 8px rgba(0, 0, 0, .10);
+}
+
+/* optional: never underline tabs */
+.segpill__tab,
+.segpill__tab:hover,
+.segpill__tab:focus {
+  text-decoration: none;
+}
+
+
+/* ===== Modal ===== */
+.am-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+}
+
+.am-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .35);
+}
+
+.am-modal__dialog {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(520px, 92vw);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .18);
+  padding: 18px 20px;
+}
+
+.am-modal__title {
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.am-modal__body {
+  color: #374151;
+  margin-bottom: 16px;
+}
+
+.am-modal__actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.am-btn {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #111827;
+  font-weight: 600;
+}
+
+.am-btn--primary {
+  background: #0081C5;
+  border-color: #0081C5;
+  color: #fff;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 720px) {
+  .am-shell {
+    grid-template-columns: 1fr;
+    padding-left: clamp(16px, 4vw, 24px);
+    padding-right: clamp(16px, 4vw, 24px);
+  }
+
+  .am-divider {
+    display: none;
+  }
+
+  .am-left {
+    margin-left: 0;
+  }
+}

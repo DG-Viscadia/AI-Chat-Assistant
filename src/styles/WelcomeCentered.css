@@ -1,0 +1,190 @@
+/* Welcome Component - Centered Design */
+
+/* Main container */
+.welcome--centered {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px 20px 20px !important;
+    position: relative;
+    overflow: hidden;
+    background: #ffffff;
+    gap: 0 !important;
+}
+
+/* Background flowing lines - visible but subtle */
+.welcome__bg-flow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0.30;
+    pointer-events: none;
+}
+
+.welcome__bg-flow-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: top center;
+}
+
+/* Logo in top-right corner */
+.welcome__logo-corner {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+}
+
+.welcome__logo-corner img {
+    width: 36px;
+    height: 32px;
+    object-fit: contain;
+}
+
+/* Circular profile photo - ALWAYS maintains perfect circle */
+.welcome__photo--circle {
+    position: relative;
+    z-index: 1;
+    /* Use clamp to scale smoothly across screen sizes */
+    /* Reduced by ~10% */
+    width: clamp(72px, 10.8vw, 99px);
+    height: clamp(72px, 10.8vw, 99px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #f3f4f6;
+    box-shadow: 0px 3px 8px rgba(0, 0, 0, 0.1);
+    margin-top: clamp(6px, 2vh, 12px);
+    margin-bottom: 14px;
+    flex-shrink: 0;
+}
+
+.welcome__photo--circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.welcome__photo--initials {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 700;
+    color: #9ca3af;
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    letter-spacing: 0.05em;
+}
+
+/* Welcome greeting text */
+.welcome__greeting {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 5px;
+}
+
+.welcome__greeting-light {
+    font-size: 16px;
+    font-family: 'Roboto', Arial, sans-serif;
+    font-weight: 300;
+    line-height: 1.3;
+    color: #000000;
+}
+
+.welcome__greeting-name {
+    font-size: 14px;
+    font-family: 'Roboto', Arial, sans-serif;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #636363;
+}
+
+/* Divider line */
+.welcome__divider-line {
+    position: relative;
+    z-index: 1;
+    width: 200px;
+    height: 0;
+    border-top: 1px solid #C1C5C8;
+    margin-bottom: 6px;
+}
+
+/* Role/title text */
+.welcome__role {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: #63666A;
+    font-size: 13px;
+    font-family: 'Roboto', Arial, sans-serif;
+    font-weight: 400;
+    line-height: 1.4;
+    max-width: 280px;
+}
+
+/* Responsive adjustments - circle stays perfect at all sizes */
+@media (max-width: 768px) {
+    .welcome__photo--circle {
+        /* Reduced by ~10% */
+        width: 81px;
+        height: 81px;
+        aspect-ratio: 1 / 1;
+        /* Ensure a small gap above on compact screens */
+        margin-top: 8px;
+    }
+
+    .welcome__greeting-light {
+        font-size: 16px;
+    }
+
+    .welcome__greeting-name {
+        font-size: 14px;
+    }
+
+    .welcome__role {
+        font-size: 12px;
+    }
+
+    .welcome__divider-line {
+        width: 170px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .welcome__photo--circle {
+        width: 120px;
+        height: 120px;
+        aspect-ratio: 1 / 1;
+    }
+
+    .welcome__greeting-light {
+        font-size: 18px;
+    }
+
+    .welcome__greeting-name {
+        font-size: 14px;
+    }
+
+    .welcome__role {
+        font-size: 14px;
+    }
+}
+
+/* Extra small phones: add a bit more top gap and reduce size */
+@media (max-width: 480px) {
+    .welcome__photo--circle {
+        /* Reduced by ~10% */
+        width: 72px;
+        height: 72px;
+        margin-top: 10px;
+    }
+}

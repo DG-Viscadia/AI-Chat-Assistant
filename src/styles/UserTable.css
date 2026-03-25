@@ -1,0 +1,334 @@
+/* ===== UserTable.css (AG Grid bridge + Set/Text Filter + carets on the right) ===== */
+
+/* Tokens */
+:root{
+  --ut-border:#e5e7eb;
+  --ut-head-bg:#e7ecf3;
+  --ut-body-ink:#6C757D;
+  --ut-head-ink:#3d4757;
+
+  --ut-row-h:56px;
+  --ut-head-h:52px;
+
+  --ut-radius:12px;
+
+  --ut-accent:#0081C5;
+  --ut-accent-hover:#006AA0;
+
+  --base-font: 12px;
+  --ut-head-font-scale: 1.05;
+  --ut-head-font-size: calc(var(--base-font) * var(--ut-head-font-scale));
+
+  --ut-cell-pad-x: 16px;
+
+  --ut-actions-w:112px;
+  --ut-avatar-size: 28px;
+
+  --ut-caret-size:10px;
+  --ut-caret-pad:4px;
+
+  --ut-caret-active: #004d80;
+  --ut-caret-inactive: #9aa3af;
+}
+
+/* Responsive tweaks */
+@media (max-width:1200px){ :root{ --ut-row-h:52px; --ut-head-h:48px; } }
+@media (max-width:1024px){
+  :root{
+    --ut-row-h:48px; --ut-head-h:44px;
+    --base-font: clamp(12px, 1.45vmin, 14.5px);
+    --ut-avatar-size:26px;
+  }
+}
+@media (max-width:860px){ :root{ --ut-row-h:44px; --ut-head-h:42px; --ut-avatar-size:24px; } }
+@media (max-width:600px){ :root{ --ut-actions-w:96px; --ut-avatar-size:22px; } }
+@media (max-width:420px){ :root{ --ut-avatar-size:20px; } }
+
+/* Map to AG Grid theme */
+.ut-ag-wrap{
+  --ag-font-family: "Roboto", system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+  --ag-font-size: var(--base-font);
+
+  --ag-header-height: var(--ut-head-h);
+  --ag-row-height: var(--ut-row-h);
+
+  --ag-cell-horizontal-padding: var(--ut-cell-pad-x);
+  --ag-header-cell-horizontal-padding: var(--ut-cell-pad-x);
+
+  --ag-header-background-color: var(--ut-head-bg);
+  --ag-header-foreground-color: var(--ut-head-ink);
+  --ag-foreground-color: var(--ut-body-ink);
+  --ag-border-color: var(--ut-border);
+
+  --ag-row-hover-color: #eef3fb;
+  --ag-odd-row-background-color: #fff;
+  --ag-even-row-background-color: #f3f6fa;
+
+  /* checkbox & focus colors inside menus as well */
+  --ag-checkbox-checked-color: var(--ut-accent);
+  --ag-input-focus-border-color: var(--ut-accent);
+  --ag-input-border-color: var(--ut-border);
+
+  border: 1px solid var(--ut-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* remove inner borders */
+.ut-ag-wrap .ag-root-wrapper,
+.ut-ag-wrap .ag-root,
+.ut-ag-wrap .ag-header,
+.ut-ag-wrap .ag-body-viewport{ border:0 !important; }
+
+/* header/body typography */
+.ut-ag-wrap .ag-header-cell-label{
+  font-size: var(--ut-head-font-size);
+  color: var(--ut-head-ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ut-ag-wrap .ag-cell-value{
+  font-size: var(--base-font);
+  color: var(--ut-body-ink);
+  line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* alignments */
+.ut-ag-wrap .ag-header-cell,
+.ut-ag-wrap .ag-cell{ display:flex; align-items:center; }
+.ut-ag-wrap .ag-cell .ag-cell-wrapper{ align-items:center; }
+.ut-ag-wrap .ag-header-cell.ut-center .ag-header-cell-comp-wrapper{ justify-content:center; }
+.ut-ag-wrap .ag-header-cell.ut-right  .ag-header-cell-comp-wrapper{ justify-content:flex-end; }
+.ut-ag-wrap .ag-cell.ut-center .ag-cell-wrapper{ justify-content:center; }
+.ut-ag-wrap .ag-cell.ut-right  .ag-cell-wrapper{ justify-content:flex-end; }
+
+/* optional header separators off (design prefers clean) */
+.ut-ag-wrap .ag-header-cell::after { display: none !important; }
+
+/* zebra */
+.ut-ag-zebra .ag-row-odd  .ag-cell{ background: var(--ag-even-row-background-color); }
+.ut-ag-zebra .ag-row-even .ag-cell{ background: var(--ag-odd-row-background-color); }
+
+/* utils */
+.ut-left  { text-align:left   !important; }
+.ut-center{ text-align:center !important; }
+.ut-right { text-align:right  !important; }
+
+/* Avatar in "User" column */
+.ut-user{ display:inline-flex; align-items:center; gap:10px; min-width:0; }
+.ut-user .ut-avatar{
+  flex:0 0 auto; width:var(--ut-avatar-size); height:var(--ut-avatar-size);
+  border-radius:9999px; overflow:hidden;
+  background:#f3f4f6; 
+  /* border:1px solid rgba(0,0,0,.06);
+  box-shadow:0 0 0 2px #fff inset; */
+}
+.ut-user .ut-avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
+.ut-user span{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* Actions */
+.ut-ag-wrap .ag-center-cols-container .ag-cell.ut-actions{ padding:0 10px !important; }
+.ut-actions .ut-actions-inner{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; height:100%;
+}
+.ut-icon{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:32px; height:32px; border:0; border-radius:8px; background:transparent;
+  color: var(--ut-body-ink);
+  cursor:pointer; transition: background .15s ease, color .15s ease, transform .08s ease;
+}
+.ut-icon:hover{ background:#eef3fb; color: var(--ut-accent); }
+.ut-icon:active{ transform: scale(.96); }
+.ut-icon:focus-visible{ outline:2px solid #cfe6ff; outline-offset:1px; background:#f2f7ff; }
+
+/* ===== Header layout: label left, controls right ===== */
+.ut-hdr{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; }
+.ut-hlabel{
+  flex:1 1 auto; min-width:0; appearance:none; border:0; background:transparent;
+  padding:0; margin:0; cursor:pointer; color:var(--ut-head-ink);
+  font-size:var(--ut-head-font-size); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.ut-hright{ flex:0 0 auto; display:inline-flex; align-items:center; gap:8px; }
+
+/* Centered header variant (used by Actions column): center label and hide right-side controls */
+.ut-ag-wrap .ag-header-cell.ut-center .ut-hdr{ justify-content:center; }
+.ut-ag-wrap .ag-header-cell.ut-center .ut-hlabel{ flex:0 0 auto; text-align:center; }
+.ut-ag-wrap .ag-header-cell.ut-center .ut-hright{ display:none; }
+
+/* filter (funnel) button */
+.ut-hbtn{
+  width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center;
+  border-radius:6px; border:0; background:transparent; color:var(--ut-body-ink);
+  cursor:pointer; transition: background .15s ease, color .15s ease, transform .08s ease;
+  opacity: 0.2;
+}
+.ut-hbtn:hover{ background:transparent; color:var(--ut-accent); opacity: .9;}
+.ut-hbtn:active{ transform: scale(.96); }
+.ut-hbtn:focus-visible{ outline:2px solid #cfe6ff; outline-offset:1px; }
+
+/* Active filter state: icon-only highlight (no background) */
+.ut-hbtn.is-active{ background: transparent; color: var(--ut-accent); opacity: .95; }
+
+/* caret stack */
+.ut-sort{ display:inline-flex; flex-direction:column; align-items:center; gap:4px; width:16px; }
+.ut-caret-btn{ width:14px; height:14px; padding:0; border:0; background:transparent; line-height:0; cursor:pointer; display:flex; align-items:center; justify-content:center; border-radius:4px; }
+.ut-caret-btn{opacity: 1;}
+.ut-caret{ width:0; height:0; opacity:.35; border-left:6px solid transparent; border-right:6px solid transparent; }
+.ut-caret.up   { border-bottom:6px solid var(--ut-accent); }
+.ut-caret.down { border-top:6px solid var(--ut-accent); }
+.ut-ag-wrap .ag-header-cell .ut-sort.is-active .ut-caret.on.up   { border-bottom-color: var(--ut-caret-active); opacity:1; }
+.ut-ag-wrap .ag-header-cell .ut-sort.is-active .ut-caret.on.down { border-top-color: var(--ut-caret-active); opacity:1; }
+.ut-ag-wrap .ag-header-cell .ut-sort.is-active .ut-caret:not(.on){ border-top-color: var(--ut-caret-active); border-bottom-color: var(--ut-caret-active); opacity:.22; }
+/* Smoothen caret feedback */
+.ut-sort .ut-caret{
+  transition: opacity .12s ease, border-top-color .12s ease, border-bottom-color .12s ease;
+}
+
+/* On hover, show active color even if not currently sorted */
+.ut-sort .ut-caret-btn:hover .ut-caret.up{
+  border-bottom-color: var(--ut-caret-active);
+  opacity: 1;
+}
+.ut-sort .ut-caret-btn:hover .ut-caret.down{
+  border-top-color: var(--ut-caret-active);
+  opacity: 1;
+}
+
+
+/* ===== THEMED FILTER / MENU POPUPS (scoped to .ut-ag-wrap via popupParent) ===== */
+.ut-ag-wrap .ag-menu,
+.ut-ag-wrap .ag-filter-toolpanel{
+  border-radius:10px;
+  box-shadow:0 14px 40px rgba(0,0,0,.16);
+  border:1px solid var(--ut-border);
+  background:#fff;
+  overflow:hidden;
+  min-width: 280px;
+}
+
+/* header area + padding */
+.ut-ag-wrap .ag-menu .ag-menu-list,
+.ut-ag-wrap .ag-filter-body-wrapper{ padding:10px 12px; }
+
+/* Search box (mini filter) */
+.ut-ag-wrap .ag-set-filter .ag-mini-filter .ag-input-field-input,
+.ut-ag-wrap .ag-text-filter .ag-input-field-input{
+  height:32px; line-height:32px; padding:0 10px;
+  border:1px solid var(--ut-border); border-radius:8px; background:#fff;
+  color:var(--ut-body-ink); font-size: var(--base-font);
+}
+.ut-ag-wrap .ag-set-filter .ag-mini-filter .ag-input-field-input:focus,
+.ut-ag-wrap .ag-text-filter .ag-input-field-input:focus{
+  outline:2px solid rgba(0,129,197,.18); border-color: var(--ut-accent);
+}
+
+/* 'Select All' / status row spacing */
+.ut-ag-wrap .ag-set-filter-controls,
+.ut-ag-wrap .ag-set-filter-status-bar{
+  margin-top:6px;
+}
+
+/* Checkbox list */
+.ut-ag-wrap .ag-set-filter-list { margin-top:6px; }
+.ut-ag-wrap .ag-set-filter-item{
+  padding:6px 6px;
+  border-radius:6px;
+  display:flex; align-items:center;
+}
+.ut-ag-wrap .ag-set-filter-item:hover{ background:#f6f9fd; }
+.ut-ag-wrap .ag-set-filter-item .ag-checkbox-input-wrapper{ margin-right:8px; }
+
+/* Scroll area smoothing */
+.ut-ag-wrap .ag-virtual-list-viewport{ scrollbar-gutter: stable both-edges; }
+.ut-ag-wrap .ag-virtual-list-viewport::-webkit-scrollbar{ width:10px; }
+.ut-ag-wrap .ag-virtual-list-viewport::-webkit-scrollbar-thumb{
+  background:#dbe4ef; border-radius:10px; border:2px solid #f5f7fb;
+}
+
+/* Bottom action bar */
+.ut-ag-wrap .ag-set-filter .ag-filter-apply-panel{
+  padding:10px 12px; border-top:1px solid var(--ut-border); background:#fafcff;
+  display:flex; gap:8px; justify-content:flex-start;
+}
+
+/* Buttons */
+.ut-ag-wrap .ag-set-filter .ag-filter-apply-panel .ag-standard-button{
+  border-radius:8px; height:32px; padding:0 12px; font-size: var(--base-font);
+  border:1px solid var(--ut-border); background:#fff; color:#334155; cursor:pointer;
+  transition: all .15s ease;
+}
+.ut-ag-wrap .ag-set-filter .ag-filter-apply-panel .ag-standard-button:hover{
+  border-color:#cfd8e3; background:#f8fbff;
+}
+.ut-ag-wrap .ag-set-filter .ag-filter-apply-panel .ag-standard-button.ag-primary{
+  background: var(--ut-accent); color:#fff; border-color: var(--ut-accent);
+}
+.ut-ag-wrap .ag-set-filter .ag-filter-apply-panel .ag-standard-button.ag-primary:hover{
+  background: var(--ut-accent-hover); border-color: var(--ut-accent-hover);
+}
+.ut-ag-wrap .ag-set-filter .ag-filter-apply-panel .ag-standard-button:focus-visible{
+  outline:2px solid rgba(0,129,197,.25); outline-offset:2px;
+}
+
+/* Active menu option highlight (for column menu paths we keep) */
+.ut-ag-wrap .ag-menu .ag-menu-option-active{ background:#eef3fb; }
+
+/* Give the bottom buttons row a bit of breathing room (legacy helper) */
+.ut-ag-wrap .ag-set-filter .ag-filter-apply-panel { margin-top: 8px; }
+
+.ag-theme-alpine .ag-menu,
+.ag-filter-apply-panel,
+.ag-set-filter{
+  font-family: var(--ag-font-family);
+  color: var(--ut-body-ink);
+  font-size: var(--ut-head-font-size);
+  background: #fff;
+  border-color: #e5e7eb;
+}
+
+.ag-filter-apply-panel{
+  background: var(--left-bg);
+  justify-content: center;
+}
+
+.ag-theme-alpine .ag-menu{
+  border-color: var(--ut-head-bg);
+  border-style: solid;
+  border-width: 2px;
+}
+
+/* Show column resize bars (handles) */
+.ut-ag-wrap .ag-header-cell-resize{
+  /* Increase hit area for easier column resizing */
+  width: 12px !important;
+  background: transparent;
+  cursor: col-resize;
+  opacity: 1;
+}
+/* Hide the resize handle on the last header cell (no resize on rightmost column) */
+.ut-ag-wrap .ag-header-row .ag-header-cell:last-child .ag-header-cell-resize{
+  width: 0 !important;
+  display: none !important;
+}
+
+/* --- Enable text selection within table cells (override AG Grid defaults) --- */
+/* Allow selecting/copying text in body cells while keeping header controls interactive */
+.ut-ag-wrap .ag-center-cols-container,
+.ut-ag-wrap .ag-center-cols-viewport,
+.ut-ag-wrap .ag-cell,
+.ut-ag-wrap .ag-cell-wrapper,
+.ut-ag-wrap .ag-cell-value{
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+}
+
+/* Keep action buttons interactive without affecting selection in other cells */
+.ut-ag-wrap .ut-actions,
+.ut-ag-wrap .ut-actions *{
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}

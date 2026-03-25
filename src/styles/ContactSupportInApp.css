@@ -1,0 +1,108 @@
+:root{
+  --brand-red:#bd302b;
+  --ink:#374151;
+  --border:#e5e7eb;
+}
+
+/* ===== SCOPE EVERYTHING TO THIS PAGE ===== */
+.inapp-cs .cs-shell{
+  min-height: calc(100dvh - var(--header-h, 72px) - var(--footer-h, 56px));
+  padding: 28px 16px 36px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: #fff; /* page background */
+}
+
+/* Decorative wave image behind the card */
+.inapp-cs .cs-shell::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-image: url("../assets/Flow1.png"); /* update path as needed */
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  opacity: .5;
+  z-index: 0;
+}
+
+/* Centered white card */
+.inapp-cs .cs-card{
+  width: min(720px, 92vw);
+  background:#fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.08);
+  padding: 24px 26px 22px;
+  position: relative;
+  z-index: 1; /* above wave */
+}
+
+.inapp-cs .cs-title{
+  text-align:center;
+  color: var(--brand-red);
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 16px 0;
+}
+
+/* Form layout */
+.inapp-cs .cs-form{ display:flex; flex-direction:column; gap: 12px; }
+.inapp-cs .cs-input,
+.inapp-cs .cs-textarea{
+  width:100%;
+  background:#fff;
+  border:1.5px solid #d1d5db;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size:.95rem;
+  color:#111827;
+  outline: none;
+  box-sizing: border-box;
+}
+.inapp-cs .cs-input:focus,
+.inapp-cs .cs-textarea:focus{
+  border-color:#bd302b;
+  box-shadow:0 0 0 2px rgba(189,48,43,.18);
+}
+.inapp-cs .cs-textarea{ resize: vertical; min-height: 140px; }
+
+/* Attach row */
+.inapp-cs .cs-attach { margin-top: .25rem; text-align: left; }
+
+/* Actions row: Submit + Cancel on the same line */
+.inapp-cs .cs-actions{
+  display:grid !important;                 /* beat any external .cs-actions */
+  grid-template-columns: 1fr 1fr;
+  gap:12px;
+  margin-top:6px;
+}
+.inapp-cs .cs-submit{
+  height: 42px;
+  border:none;
+  border-radius: 10px;
+  background: var(--brand-red);
+  color:#fff;
+  font-weight:600;
+  cursor:pointer;
+}
+.inapp-cs .cs-submit:hover{ filter:brightness(.97); }
+.inapp-cs .cs-submit:disabled{ opacity:.65; cursor:not-allowed; }
+
+.inapp-cs .cs-cancel{
+  height: 40px;
+  border:1px solid #d1d5db;
+  border-radius:10px;
+  background:#eef2f7;
+  color:#111827;
+  font-weight:600;
+  cursor:pointer;
+}
+
+@media (max-width: 480px){
+  .inapp-cs .cs-actions{ grid-template-columns: 1fr; } /* stack on very small screens */
+  .inapp-cs .cs-card{ padding: 20px; }
+}

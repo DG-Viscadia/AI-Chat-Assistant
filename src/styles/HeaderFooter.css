@@ -1,0 +1,358 @@
+/* ===================== TOKENS (minimal) ===================== */
+:root{
+  --brand: #bd302b;
+  --ink:   #111827;
+
+  /* footer */
+  --footer-h: 6vmin;
+
+  /* NEW: footer font token (tracks viewport + header avatar scale) */
+  --footer-font: clamp(12px, 14px, 16px);
+
+  /* tabs underline */
+  --tab-underline-gap: .6vmin;
+  --tab-underline-thickness: .35vmin;
+  --tab-underline-radius: .35vmin;
+
+  /* avatar (global) */
+  /* Use rem-based clamp so sizes scale with page zoom (root font-size) */
+  --avatar-size: clamp(2.25rem, 2.8rem, 4rem);
+
+  /* lock the header row height so children can't stretch it */
+  --header-row-h: 56px;
+
+  /* profile menu */
+  --menu-w: 23vmin;
+  --menu-r: 1vmin;
+  --menu-py: 1vmin;
+  --menu-gap: 1vmin;
+  --hairline: .15vmin;
+
+  /* icons in menu (lucide) */
+  --icon-size: 1.1rem;
+}
+
+/* shell */
+.page-shell{ min-height:100svh; display:flex; flex-direction:column; background:#fff; }
+.main-shell{ flex:1; padding-bottom: calc(var(--footer-h) + 1vmin); }
+
+/* ===================== HEADER ===================== */
+.site-header{
+  position:sticky; top:0; z-index:30;
+  background:rgba(255,255,255,.95);
+  -webkit-backdrop-filter:saturate(120%) blur(6px);
+  backdrop-filter:saturate(120%) blur(6px);
+  box-shadow:0 1px 0 rgba(0,0,0,.06);
+}
+
+.site-header__inner{ width:100%; margin:0; padding: 1.6vmin 2.8vw 1.0vmin 2.8vw; }
+
+.brand-row{
+  display:flex; align-items:center; justify-content:space-between; gap:1.2vmin;
+  padding-bottom:1.5vmin;
+  height: max(var(--header-row-h), var(--avatar-size)); /* ← was just var(--header-row-h) */
+}
+
+.brand{ display:flex; align-items:center; min-width:0; }
+/* Tie logo height to avatar size so it scales with zoom */
+.brand-lockup{ display:block; height: calc(var(--avatar-size) * 1.04); width:auto; object-fit:contain; }
+@media (max-width:640px){ .brand-lockup{ height: calc(var(--avatar-size) * .9); } }
+
+.chrome-actions{ display:flex; align-items:center; gap:1vmin; }
+.icon-clock{ width:2.2vmin; height:2.2vmin; display:block; object-fit:contain; }
+/* Actions row (unchanged) */
+.chrome-actions{ display:flex; align-items:center; gap:1vmin; }
+
+/* Make the bell a square equal to the avatar size */
+.bell{
+  position: relative;
+  width:  var(--avatar-size);
+  height: var(--avatar-size);
+  min-width:  var(--avatar-size);
+  min-height: var(--avatar-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 9999px;
+  color:#4b5563; /* slightly darker for stronger contrast */
+  cursor: pointer;
+}
+.bell:hover{ background:#f3f4f6;}
+
+/* Size the bell glyph relative to the container */
+.bell svg{
+  width:  calc(var(--avatar-size) * .44);
+  height: calc(var(--avatar-size) * .44);
+  opacity:.65; /* reduce transparency (increase opacity) */
+}
+
+/* Badge anchored to the bell's top-right corner */
+.notif-badge{
+  position: absolute;
+  top: 0; right: 0;
+  transform: translate(15%,-15%); /* was 35%,-35% → closer */
+
+  /* keep responsive sizing */
+  min-width:  clamp(12px, calc(var(--avatar-size) * .38), 22px);
+  height:      clamp(12px, calc(var(--avatar-size) * .38), 22px);
+  line-height: clamp(12px, calc(var(--avatar-size) * .38), 22px);
+  padding: 0 .35em;
+  font-size: clamp(9px, calc(var(--avatar-size) * .22), 12px);
+  background:#bd302b; color:#fff; text-align:center;
+  border-radius:9999px;
+  box-shadow:0 0 0 2px #fff;
+}
+
+/* (optional) keep the clock sized consistently with the bell */
+.icon-clock{
+  width:  calc(var(--avatar-size) * .44);
+  height: calc(var(--avatar-size) * .44);
+  display:block; object-fit:contain;
+}
+
+/* Ensure both controls participate in the same vertical box */
+.chrome-actions{ display:flex; align-items:center; gap:1vmin; }
+.chrome-actions .avatar,
+.chrome-actions .bell{ height: var(--avatar-size); }
+
+/* ===================== AVATAR ===================== */
+/* Size the header avatar button by token */
+.site-header .avatar,
+.site-header .avatar--icon{
+  width: var(--avatar-size) !important;
+  height: var(--avatar-size) !important;
+  min-width: var(--avatar-size) !important;
+  min-height: var(--avatar-size) !important;
+  flex: 0 0 var(--avatar-size) !important;
+
+  /* make sure it's a clean, circular container */
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 9999px !important;
+
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+
+  /* ⛔ no transform/margin tricks that would move it */
+  transform: none !important;
+}
+
+/* Force whatever the Avatar component renders to fill the button */
+.site-header .avatar > *,
+.site-header .avatar img,
+.site-header .avatar svg,
+.site-header .avatar canvas,
+.site-header .avatar .avatar-img,
+.site-header .avatar .avatar-fallback{
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  display: block !important;
+}
+
+/* When showing initials instead of an image, center them exactly */
+.site-header .avatar .avatar-fallback{
+  display: grid !important;
+  place-items: center !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  font-weight: 700 !important;
+  font-size: calc(var(--avatar-size) * .48) !important;
+  letter-spacing: .2px !important;
+  color: rgb(156, 163, 175) !important; /* match previous inline color */
+  background:#e5e7eb !important; /* match previous inline background */
+}
+
+/* Generic fallbacks (other pages/components) */
+.avatar,
+.avatar--icon{
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  min-width: var(--avatar-size);
+  min-height: var(--avatar-size);
+  border-radius: 9999px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.avatar .avatar-img,
+.avatar .avatar-fallback{
+  width: 100%; height: 100%;
+  border: 0; object-fit: cover;
+}
+
+/* ===================== TABS ===================== */
+.site-tabs{
+  display:flex; align-items:center; justify-content:flex-start;
+  white-space:nowrap; overflow-x:auto;
+  container-type: inline-size;
+  padding: 0; gap: 0;
+  scroll-padding-inline: var(--g, 2vw);
+  margin-top: .7rem;
+}
+.site-tabs::-webkit-scrollbar{ display:none; }
+
+@supports (width: 1cqw){
+  .site-tabs{ --g: min(max(1vmin, 2cqw), 4vmin); }
+}
+@supports not (width: 1cqw){
+  .site-tabs{ --g: min(max(1vmin, 1.4vw), 4vmin); }
+}
+
+.site-tab{
+  position:relative; flex:0 0 auto; color:#63676B; text-decoration:none;
+  padding: 0 min(max(.6vmin, 1.2cqw), 2vmin) var(--tab-underline-gap);
+  white-space:nowrap; margin-inline: calc(var(--g) / 2);
+}
+@supports not (width: 1cqw){
+  .site-tab{ padding: 0 min(max(.6vmin, 1vw), 2vmin) var(--tab-underline-gap); }
+}
+.site-tab:first-child{ margin-inline-start: var(--g); }
+.site-tab:last-child { margin-inline-end:   var(--g); }
+
+.site-tab:hover{ color:var(--brand); text-decoration:none; font-weight:500; }
+.site-tab.is-active{ color:var(--brand); font-weight:600; }
+.site-tab.is-active::after{
+  content:""; position:absolute; inset-inline:0;
+  bottom: calc(-1 * var(--tab-underline-gap));
+  height: var(--tab-underline-thickness);
+  background: var(--brand);
+  border-radius: var(--tab-underline-radius);
+}
+
+/* caret indicator for dropdown tabs (e.g., Forecast Reporting) */
+.site-tab .tab-caret{
+  display:inline-flex; align-items:center; justify-content:center;
+  margin-left: .45em;
+  opacity: .85;
+}
+.site-tab.is-active .tab-caret{ opacity: 1; }
+
+/* Disabled state for access-gated header tabs */
+.site-tab.site-tab--disabled,
+.site-tab.site-tab--disabled:hover{
+  opacity: 0.38;
+  cursor: not-allowed;
+  pointer-events: auto;          /* keep pointer for tooltip */
+  color: #63676B;
+  font-weight: inherit;
+}
+.site-tab.site-tab--disabled::after{ display: none; }
+
+/* Disabled dropdown sub-items */
+.popup-option.popup-option--disabled,
+.popup-option.popup-option--disabled:hover{
+  opacity: 0.38;
+  cursor: not-allowed;
+  color: #63676B;
+}
+
+@media (min-width: 1180px){
+  .site-tabs{ justify-content: space-between; overflow-x: visible; }
+}
+
+/* ===================== FOOTER ===================== */
+.footer-bar{
+  position:fixed; left:0; right:0; bottom:0;
+  height:var(--footer-h);
+  background: rgba(34,41,48, .70);
+  color: rgba(255,255,255,.92);
+  display:flex; align-items:center;
+  -webkit-backdrop-filter: saturate(120%) blur(6px);
+  backdrop-filter: saturate(120%) blur(6px);
+  box-shadow: 0 -1px 0 rgba(0,0,0,.06);
+  border-top: 1px solid rgba(255,255,255,.06);
+  pointer-events:none; z-index:1;
+}
+.footer-bar__inner{
+  width:100%; margin:0;
+  padding-inline: 2.8vw;
+  font-size: var(--footer-font);;
+}
+html, body{ background:#fff; }
+
+/* ===================== Profile menu ===================== */
+.menu-card{
+  position: absolute;
+  right: 0;
+  margin-top: 1vmin;
+  width: var(--menu-w);
+  margin-top: 0;
+  max-width: 86vw;
+  background: #fff;
+  border-radius: var(--menu-r);
+  border: var(--hairline) solid rgba(0,0,0,.06);
+  box-shadow: 0 1.2vmin 3.2vmin rgba(0,0,0,.18);
+  overflow: hidden;
+  z-index: 50;
+}
+.menu-overlay{ position: relative; inset: 0; background: transparent; z-index: 40; }
+
+/* thin divider inside the profile menu */
+.menu-sep{
+  display:block;
+  width:90%;
+  margin: auto;
+  border: 0;
+  border-top: var(--hairline) solid rgba(0,0,0,.10); /* subtle line */
+}
+
+.menu-item{
+  display: grid;
+  grid-template-columns: calc(var(--icon-size) + .6vmin) 1fr;
+  align-items: center;
+  column-gap: var(--menu-gap);
+  width: 100%;
+  padding: var(--menu-py) 1.2rem;
+  background: #fff;
+  color: var(--ink);
+  border: 0;
+  text-align: left;
+  font-size: .95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.menu-item:hover{ background: #f8fafc; }
+.menu-item:active{ background: #f3f4f6; }
+.menu-item:focus-visible{ outline: .2rem solid rgba(189,48,43,.25); outline-offset: .2rem; border-radius: .6rem; }
+
+.menu-icon{ display:inline-flex; align-items:center; justify-content:center; color: var(--brand); }
+.menu-icon svg{ width: var(--icon-size); height: var(--icon-size); }
+
+.nav-shadow{ display:none; } /* keep if referenced */
+
+/* ===================== Shared popup (BU-style dropdown) ===================== */
+.popup-layer{ position:fixed; inset:0; z-index:10000; pointer-events:none; }
+.popup-backdrop{ position:absolute; inset:0; background:transparent; pointer-events:auto; border:0; }
+.popup-menu{
+  position:fixed; pointer-events:auto; background:#fff; border:1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow:0 10px 24px rgba(0,0,0,.12);
+  overflow:auto; max-height:min(320px, 50vh);
+}
+.popup-option{
+  display:block; width:100%; text-align:left;
+  padding: 10px 12px;
+  background:#fff; color:#6b7280; border:0; cursor:pointer; font: inherit;
+}
+.popup-option:hover{ color:#bd302b; background:#fff; }
+
+/* Make header's Forecast Reporting dropdown options bolder */
+.header-report-menu .popup-option{ font-weight: 400; font-size: small; }

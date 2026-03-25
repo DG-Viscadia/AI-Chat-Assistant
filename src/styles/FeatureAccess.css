@@ -1,0 +1,589 @@
+/* ================================
+   FeatureAccess.css (complete)
+   ================================ */
+
+:root {
+  /* Spacing & layout */
+  --fa-gap: max(1.6vmin, 16px);
+  --fa-pad: max(1.6vmin, 16px);
+  --fa-mx-l: 15px;
+  --fa-mx-r: 15px;
+
+  /* Vertical breathing room for dialog vs viewport */
+  --fa-vpad: clamp(12px, 3vh, 32px);
+
+  /* Borders */
+  --fa-hairline: 1px;
+  --fa-brd-strong: #d3dde7;
+  --fa-brd-mid: #e4ebf3;
+  --fa-brd-soft: #eef3f8;
+
+  /* Colors (pull from UM tokens) */
+  --fa-ink: var(--data-ink);
+  --fa-sub: var(--data-ink);
+  --fa-primary: var(--brand-primary);
+  --fa-primary-ink: #fff;
+  --fa-bg: #fff;
+
+  /* Sizes */
+  --fa-avatar-size: 64px;
+  --fa-ctrl-w: 128px;
+  --fa-btn-w: 120px;
+  --fa-actions-gap: 8px;
+  --fa-actions-mr: 16px;
+
+  /* Typography */
+  --fa-font-size: .9rem;
+
+  /* Animations */
+  --fa-collapse-ms: 220ms;
+
+  /* Runtime */
+  --fa-sbw: 0px;
+  --fa-content-inset: 12px;
+}
+
+/* ===== Modal shell ===== */
+.fa-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--fa-vpad);
+  padding-bottom: var(--fa-vpad);
+  overscroll-behavior: contain;
+}
+
+.fa-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  touch-action: none;
+  background: rgba(0, 0, 0, .45);
+}
+
+.fa-modal__dialog {
+  position: relative;
+  width: clamp(820px, 96vw, 1000px);
+  max-height: 80vh;
+  overflow: auto;
+  /* The internal scroller */
+  background: #fff;
+  border-radius: 14px;
+  border: var(--fa-hairline) solid var(--fa-brd-soft);
+  box-shadow: 0 10px 28px rgba(17, 24, 39, .10), 0 2px 8px rgba(17, 24, 39, .06);
+  padding: 0;
+  isolation: isolate;
+  scrollbar-gutter: stable;
+  /* keep layout stable when scrollbar appears */
+}
+
+/* @supports (height: 100svh){
+  .fa-modal__dialog{ max-height: calc(100svh - (2 * var(--fa-vpad))); }
+} */
+.fa-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 30;
+}
+
+/* Enter/leave micro animations for dialog */
+.fa-modal__dialog {
+  opacity: 1;
+  transform: none;
+}
+
+.fa-modal__dialog:not(.is-ready) {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.fa-modal__dialog.is-ready {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.fa-modal__dialog.is-leave {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+/* ===== Header / Topbar (sticky) ===== */
+/* Sticky header keeps same visual margins AND paints the gap above it */
+.fa-topbar {
+  position: sticky;
+  --fa-top-offset: 24px;
+  /* your desired top gap */
+  top: var(--fa-top-offset);
+  z-index: 20;
+  /* above scrolling rows */
+  display: grid;
+  /* two-column layout: left = user + toggle, right = actions */
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--fa-gap);
+
+  /* move margins to padding so sticky looks identical */
+  margin: 0;
+  padding-inline: var(--fa-mx-l) calc(var(--fa-mx-r) + var(--fa-sbw));
+  margin-bottom: 12px !important;
+
+  background: #fff;
+  position: sticky;
+  /* allow ::before to draw outside our box */
+  position: sticky;
+  margin-top: 20px;
+}
+
+/* Paint the sticky offset area so nothing shows behind the header */
+.fa-topbar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--fa-top-offset));
+  /* sits in the 24px gap */
+  height: var(--fa-top-offset);
+  background: #fff;
+  /* same as header */
+  pointer-events: none;
+}
+
+/* Optional: keep the shadow only when scrolled */
+.fa-topbar.is-stuck {
+  box-shadow: 0 6px 10px -8px rgba(17, 24, 39, .18);
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+/* since header uses padding, don't offset actions further */
+.fa-actions {
+  margin-right: 0;
+}
+
+/* soft divider + shadow when stuck */
+.fa-topbar::after {
+  content: "";
+  display: block;
+  grid-column: 1 / -1;
+  height: 0;
+  /* becomes visible when stuck via box-shadow */
+}
+
+/* Identity block */
+.fa-usercard {
+  /* Use a single flex row that can wrap, so avatar + details live as one unit */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  justify-self: start;
+  text-align: left;
+}
+
+.fa-avatar {
+  grid-column: 1;
+  grid-row: 1;
+  width: var(--fa-avatar-size);
+  height: var(--fa-avatar-size);
+  border-radius: 9999px;
+  overflow: hidden;
+  flex: 0 0 var(--fa-avatar-size);
+  box-shadow: 0 0 0 1px var(--fa-brd-soft) inset;
+}
+
+.fa-avatar img,
+.fa-avatar canvas,
+.fa-avatar svg,
+.fa-avatar .avatar-img,
+.fa-avatar .avatar-fallback,
+.fa-avatar>* {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 9999px !important;
+  object-fit: cover;
+  display: block;
+}
+
+.fa-idtext {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fa-name {
+  font-weight: 700;
+  color: var(--fa-ink);
+}
+
+.fa-email {
+  color: var(--fa-sub);
+  font-size: .95em;
+}
+
+.fa-meta {
+  /* force to next line under the avatar/name row */
+  flex-basis: 100%;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+/* Make the access toggle bar span the full width under user meta */
+.fa-subbar {
+  flex-basis: 100%;
+}
+
+.fa-pill {
+  border: var(--fa-hairline) solid var(--fa-brd-soft);
+  border-radius: 9999px;
+  padding: 2px 10px;
+  font-size: .85rem;
+  color: var(--fa-sub);
+  background: #fff;
+}
+
+/* ===== Header actions ===== */
+.fa-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--fa-actions-gap);
+  margin-right: 0;
+}
+
+.fa-actions .fa-btn {
+  width: var(--fa-btn-w);
+  min-width: var(--fa-btn-w);
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  border: var(--fa-hairline) solid var(--fa-brd-mid);
+  background: #fff;
+  color: #111827;
+  font-weight: 700;
+  cursor: pointer;
+  transition: box-shadow .15s ease, transform .04s ease, border-color .15s ease;
+}
+
+.fa-actions .fa-btn:hover {
+  border-color: var(--fa-brd-strong);
+  box-shadow: 0 1px 4px rgba(17, 24, 39, .08);
+}
+
+.fa-actions .fa-btn:active {
+  transform: translateY(0.5px);
+}
+
+.fa-actions .fa-btn.fa-btn--primary {
+  background: var(--fa-primary);
+  border-color: var(--fa-primary);
+  color: var(--fa-primary-ink);
+}
+
+/* ===== Icon button (X) ===== */
+.fa-iconbtn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--fa-hairline) solid var(--fa-brd-mid);
+  border-radius: 10px;
+  background: #fff;
+  color: #6b7280;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .04s ease;
+}
+
+.fa-iconbtn:hover {
+  color: #111827;
+  border-color: var(--fa-brd-strong);
+  box-shadow: 0 1px 4px rgba(17, 24, 39, .08);
+}
+
+.fa-iconbtn:active {
+  transform: translateY(0.5px);
+}
+
+.fa-iconbtn--ghost {
+  background: #fff;
+}
+
+/* ===== Groups container ===== */
+.fa-groups {
+  margin: 8px calc(var(--fa-mx-r) + var(--fa-sbw)) 24px var(--fa-mx-l);
+  display: grid;
+  gap: 18px;
+}
+
+.fa-group {
+  background: #fff;
+  border: var(--fa-hairline) solid var(--fa-brd-strong);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* ===== Group title row ===== */
+.fa-group-title {
+  display: grid;
+  grid-template-columns: 28px 1fr var(--fa-ctrl-w);
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px;
+  background: linear-gradient(0deg, #f7fafc, #f7fafc);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--brand-primary);
+  white-space: nowrap;
+}
+
+.fa-collapse {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 9999px;
+  border: var(--fa-hairline) solid var(--fa-brd-mid);
+  background: #fff;
+  color: #374151;
+  cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease, transform .04s ease;
+}
+
+.fa-collapse:hover {
+  border-color: var(--fa-brd-strong);
+  box-shadow: 0 1px 4px rgba(17, 24, 39, .08);
+}
+
+.fa-collapse--left {
+  justify-self: start;
+}
+
+.fa-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  min-width: 0;
+}
+
+.fa-group-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--fa-primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: .85rem;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--fa-brd-strong);
+}
+
+.fa-group-bulk {
+  justify-self: end;
+}
+
+/* ===== Toggle (rows & header) ===== */
+.fa-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: var(--fa-ctrl-w);
+  height: 36px;
+  background: #f5f7fa;
+  border: var(--fa-hairline) solid var(--fa-brd-strong);
+  border-radius: 9999px;
+  padding: 0;
+  overflow: hidden;
+  --x: 0%;
+  transition: background-color 220ms ease, border-color 220ms ease;
+}
+
+.fa-toggle::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  background: #fff;
+  border-right: var(--fa-hairline) solid var(--fa-brd-strong);
+  border-radius: inherit;
+  box-shadow: 0 1px 1px rgba(17, 24, 39, .04);
+  transform: translateX(var(--x));
+  transition: transform 220ms cubic-bezier(.2, .8, .2, 1), box-shadow 220ms ease;
+  will-change: transform;
+}
+
+.fa-toggle:has(.fa-chip:last-child.is-on) {
+  --x: 100%;
+}
+
+.fa-toggle:has(.fa-chip:last-child.is-on)::before {
+  transform: translateX(100%);
+  border-right: 0;
+  border-left: var(--fa-hairline) solid var(--fa-brd-strong);
+}
+
+.fa-chip {
+  position: relative;
+  z-index: 1;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 0;
+  background: transparent;
+  color: var(--badge-gray-bg);
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: color 200ms ease, background-color 200ms ease, transform 80ms ease;
+}
+
+.fa-chip.is-on {
+  color: inherit;
+}
+
+.fa-toggle .fa-chip:first-child.is-on {
+  color: var(--badge-green-bg);
+}
+
+.fa-toggle .fa-chip:last-child.is-on {
+  color: var(--badge-red-bg);
+}
+
+/* micro-press feedback */
+.fa-chip:active {
+  transform: translateY(0.5px) scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .fa-toggle,
+  .fa-toggle::before,
+  .fa-chip {
+    transition: none !important;
+  }
+}
+
+/* ===== Collapse / Expand ===== */
+.fa-collapse-wrap {
+  overflow: hidden;
+  height: 0;
+  opacity: 0;
+  transition:
+    height var(--fa-collapse-ms) cubic-bezier(.2, .8, .2, 1),
+    opacity var(--fa-collapse-ms) ease;
+  display: block;
+  contain: layout style;
+  will-change: height, opacity;
+}
+
+.fa-collapse-wrap.is-open {
+  opacity: 1;
+}
+
+/* ===== Grid body ===== */
+.fa-grid {
+  background: var(--fa-bg);
+  border-top: var(--fa-hairline) solid var(--fa-brd-strong);
+  border-radius: 0;
+  padding: 0 var(--fa-content-inset) 6px var(--fa-content-inset) !important;
+  margin: 0 !important;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.fa-row {
+  display: grid;
+  grid-template-columns: 1fr var(--fa-ctrl-w);
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: var(--fa-hairline) solid var(--fa-brd-mid);
+  transition: background-color .12s ease;
+}
+
+.fa-row:last-child {
+  border-bottom: 0;
+}
+
+.fa-row {
+  font-size: var(--fa-font-size);
+}
+
+/* Placeholder row (no number, no Yes/No) */
+.fa-row--empty {
+  grid-template-columns: 1fr;
+}
+
+.fa-row--empty .fa-label {
+  color: var(--fa-sub);
+  font-weight: 500;
+  font-style: italic;
+}
+
+.fa-label {
+  color: var(--fa-ink);
+  font-weight: 600;
+  justify-self: start;
+  text-align: left;
+  font-size: inherit;
+  padding-left: .5rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fa-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: #eef3f8;
+  color: var(--fa-ink);
+  font-weight: 700;
+  font-size: .78rem;
+  line-height: 1;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+  .fa-modal__dialog {
+    width: min(96vw, 680px);
+  }
+
+  .fa-actions {
+    margin-right: calc(var(--fa-mx-r) + var(--fa-sbw) - var(--fa-content-inset));
+  }
+
+  .fa-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  :root {
+    --fa-mx-l: 12px;
+    --fa-mx-r: max(96px, 64px);
+  }
+}

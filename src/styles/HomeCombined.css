@@ -1,0 +1,2017 @@
+/* src/styles/HomeCombined.css */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap');
+
+/* ===================== TOKENS ===================== */
+:root {
+  --page-bg: #f6f7f9;
+  --text: #63676b;
+  --ff: 'Roboto', Arial, Helvetica, sans-serif;
+
+  --brand-red: #bd302b;
+  --brand-blue: #0081c5;
+
+  /* Badge / chip palette (used for Yes/No & primary) */
+  --badge-blue-bg: #0081c5;
+  --badge-green-bg: #00a19b;
+  --badge-gray-bg: #6c757d;
+  --badge-red-bg: #bd302b;
+
+  /* Favourites toggle theme */
+  --toggle-yes: var(--badge-green-bg);
+  --toggle-no: var(--badge-red-bg);
+  --toggle-mute: #63676b;
+
+  --card-rgb: 255, 255, 255;
+  --card-alpha: 0.96;
+  --border-rgb: 229, 231, 235;
+  --border-alpha: 0.65;
+  --neutral-rgb: 244, 245, 247;
+  --neutral-alpha: 0.95;
+
+  --tile-radius: 12px;
+  --tile-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+  --tile-shadow-active: 0 10px 22px rgba(189, 48, 43, 0.25);
+
+  --gutter-x: max(1rem, 3.5vmin);
+  --vpad: max(0.8rem, 2vmin);
+  --grid-gap: clamp(12px, 2vw, 24px);
+
+  --lh-tight: 1.15;
+  --lh-base: 1.35;
+
+  /* ====== Unified type scale ====== */
+  --fs-base: 14px;
+  --fs-scale: 1;
+  --fs-dynamic: calc(var(--fs-base) * var(--fs-scale));
+  --page-body-fs: var(--fs-dynamic);
+
+  --fs-sm: calc(var(--fs-dynamic) * 0.92);
+  --fs-xs: calc(var(--fs-dynamic) * 0.88);
+  --fs-md: calc(var(--fs-dynamic) * 1);
+  --fs-lg: calc(var(--fs-dynamic) * 1.06);
+
+  --body-small-fs: var(--fs-sm);
+
+  /* Welcome */
+  --welcome-hello-fs: var(--fs-sm);
+  --welcome-name-fs: var(--fs-md);
+  --welcome-title-fs: var(--fs-sm);
+
+  /* Cycle tile */
+  --cs-cap-label-fs: var(--fs-sm);
+  --cs-cap-date-fs: var(--fs-sm);
+  --cs-headline-fs: var(--fs-sm);
+  --cs-thead-fs: var(--fs-sm);
+  --cs-row-fs: var(--fs-sm);
+
+  /* Fav strip */
+  --favstrip-heading-fs: var(--fs-md);
+  --favstrip-title-fs: var(--fs-sm);
+
+  /* Chart */
+  --chart-head-h: 38px;
+  --chart-title-fs: var(--fs-md);
+
+  /* Cycle tile - shared gutter & grid */
+  --cs-bar-inset: clamp(18px, 4vw, 44px);
+
+  --row1-min: 220px;
+  --row1-ideal: 28vh;
+  --row1-max: 520px;
+
+  --row2-min: 250px;
+  --row2-ideal: 40vh;
+  --row2-max: 760px;
+
+  /* Subtable: extra width to add to the Indication column (edit as needed) */
+  --sub-indic-extra: 5px;
+
+  /* Pie charts: horizontal safe padding inside the card body (left+right) */
+  --pie-safe-pad: 24px;
+
+  /* Recent Activity: internal scroll height cap */
+  --recent-body-max-h: 360px;
+}
+
+/* ===== container query scaling ===== */
+.home-shell {
+  width: 100%;
+  padding-inline: var(--gutter-x);
+  box-sizing: border-box;
+  position: relative;
+  z-index: 1;
+
+  /* Fill the app's usable height (centralized var), with a safe fallback */
+  block-size: var(--app-viewport-h, calc(100dvh - var(--header-h, 0px) - var(--footer-h, 0px)));
+  display: flex;
+  flex-direction: column;
+
+  container-type: inline-size;
+  container-name: home;
+}
+@container home (min-width: 1000px) {
+  .home-shell {
+    --fs-scale: 1.06;
+  }
+}
+@container home (min-width: 1280px) {
+  .home-shell {
+    --fs-scale: 1.1;
+  }
+}
+@container home (min-width: 1440px) {
+  .home-shell {
+    --fs-scale: 1.12;
+  }
+}
+@container home (min-width: 1680px) {
+  .home-shell {
+    --fs-scale: 1.14;
+  }
+}
+
+/* ===== Shared card ===== */
+.card-surface {
+  background-color: rgba(var(--card-rgb), var(--card-alpha));
+  border: 1px solid rgba(var(--border-rgb), var(--border-alpha));
+  border-radius: var(--tile-radius);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  color: var(--text);
+  overflow: hidden;
+  /* Prevent cards from shrinking below the minimum; grid will wrap instead */
+  min-width: var(--card-min, 360px);
+}
+
+/* ===== Page layout ===== */
+.home-page {
+  background: var(--page-bg);
+  display: flex;
+  flex-direction: column;
+  /* It lives inside .li-main (which already sets the usable height). */
+  block-size: 100%;
+  min-height: 0;
+  font-size: var(--page-body-fs);
+  line-height: var(--lh-base);
+  color: var(--text);
+}
+
+/* === GRID: 12 columns, TWO ROWS that share the vertical space === */
+.home-grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  grid-template-rows:
+    clamp(var(--row1-min), var(--row1-ideal), var(--row1-max))
+    clamp(var(--row2-min), var(--row2-ideal), var(--row2-max));
+  gap:var(--grid-gap);
+  padding:var(--vpad) 0;
+  align-items:stretch;
+  block-size:100%;
+}
+
+/* Place cards into the two rows explicitly */
+.home-col {
+  display: flex;
+  flex-direction: column;
+  grid-column: span 12;
+}
+/* Row 1 items */
+.home-col--welcome,
+.home-col--cycle,
+.home-col--favstrip {
+  grid-row: 1;
+}
+/* Row 2 items */
+.home-col--recent,
+.home-col--chart {
+  grid-row: 2;
+}
+
+/* Responsive: below 1024px, let items auto-flow into additional rows instead of forcing 2 rows */
+@media (max-width: 1023.98px) {
+  .home-col--welcome,
+  .home-col--cycle,
+  .home-col--favstrip,
+  .home-col--recent,
+  .home-col--chart {
+    grid-row: auto;
+  }
+}
+
+/* Minimum card width and responsive wrapping for zoomed/narrow layouts */
+:root { --card-min: 360px; }
+
+/* When the home container narrows, switch to auto-fit columns that respect the
+   minimum width; extra cards flow to the next line instead of shrinking. */
+@container home (max-width: 1400px) {
+  .home-grid {
+    grid-template-columns: repeat(auto-fit, minmax(var(--card-min), 1fr));
+    grid-template-rows: auto;
+  }
+  .home-col--welcome,
+  .home-col--cycle,
+  .home-col--favstrip,
+  .home-col--recent,
+  .home-col--chart { grid-row: auto; }
+}
+
+/* When the container gets very narrow (e.g., high browser zoom),
+   force a single-column stack to prevent card overlap. */
+@container home (max-width: 900px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  /* Allow cards to shrink below the default min width at this size */
+  .card-surface { min-width: 0; }
+}
+
+/* Fallback for browsers without container queries: use viewport width */
+@media (max-width: 900px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  .card-surface { min-width: 0; }
+}
+
+/* Wave bg */
+.home-wave {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--footer-h, 0px);
+  height: 30vh;
+  background-repeat: no-repeat;
+  background-position: bottom center;
+  background-size: cover;
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 0;
+}
+.home-shell,
+.home-grid,
+.card-surface {
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== Card buffering overlay loader ===== */
+.card-loading {
+  position: relative;
+  min-height: 140px;
+  border-radius: var(--tile-radius);
+  background: rgba(var(--card-rgb), var(--card-alpha));
+  border: 1px solid rgba(var(--border-rgb), var(--border-alpha));
+  box-shadow: var(--tile-shadow);
+  overflow: hidden;
+}
+.card-loading--shimmer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    rgba(0,0,0,0.02) 0%,
+    rgba(0,0,0,0.06) 25%,
+    rgba(0,0,0,0.02) 50%);
+  background-size: 200% 100%;
+  animation: cardShimmer 1.2s ease-in-out infinite;
+}
+.card-loading .spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+}
+.card-loading .spinner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px solid rgba(0,0,0,0.1);
+  border-top-color: var(--brand-blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes cardShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ===== Welcome ===== */
+.welcome {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(12px, 2vmin, 24px);
+  padding: 16px 18px;
+  border-radius: var(--tile-radius);
+  height: 100%;
+}
+.welcome__photo {
+  width: clamp(120px, 22vmin, 500px);
+  height: clamp(120px, 22vmin, 500px);
+  flex: 0 0 auto;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f3f4f6;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+.welcome__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.welcome__meta {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 32ch;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.welcome__hello {
+  font-size: var(--welcome-hello-fs);
+  color: #6b7280;
+}
+.welcome__name {
+  font-size: var(--welcome-name-fs);
+  line-height: var(--lh-tight);
+  font-weight: 800;
+  color: #4a5055;
+}
+.welcome__name--brand {
+  color: inherit;
+}
+.welcome__title {
+  font-size: var(--welcome-title-fs);
+  color: #6b7280;
+}
+.welcome__brand {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+}
+.welcome__brand img {
+  width: 2rem;
+}
+
+/* ===== Cycle status ===== */
+.cs {
+  position: relative;
+  padding: 10px 0 30px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Unified grid */
+.cs__grid {
+  display: grid;
+  grid-template-columns: var(--cs-bar-inset) max-content 1fr auto var(--cs-bar-inset);
+  align-items: baseline;
+}
+.cs__cap {
+  padding-bottom: 4px;
+  font-size: var(--cs-cap-label-fs);
+  font-weight: 600;
+}
+.cs__label {
+  grid-column: 2;
+  font-size: var(--cs-cap-label-fs);
+  font-weight: 600;
+  color: #6b7280;
+  margin-right: 6px;
+}
+.cs__select {
+  grid-column: 3;
+  position: relative;
+  display: flex;
+  align-items: baseline;
+}
+.cs__dueWrap {
+  grid-column: 4;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.cs__cap-date {
+  font-size: var(--cs-cap-date-fs);
+}
+.cs__cap-date--accent {
+  color: var(--brand-red);
+  font-weight: 700;
+}
+
+/* Dropdown */
+.csdd__head {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text);
+  line-height: 1.25;
+  height: 32px;
+}
+.csdd__value {
+  font-weight: 700;
+  color: var(--brand-red);
+  font-size: var(--cs-cap-label-fs);
+  line-height: 1.2;
+}
+.csdd__chev {
+  width: 16px;
+  height: 16px;
+  color: #9ca3af;
+  position: relative;
+  top: 0;
+  transition: transform 0.15s;
+}
+.csdd__head.is-open .csdd__chev {
+  transform: rotate(180deg);
+}
+.csdd__backdrop {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  border: 0;
+  z-index: 10000;
+}
+.csdd__menu {
+  position: absolute;
+  z-index: 10001;
+  top: calc(100% + 6px);
+  left: 0;
+  background: #fff;
+  border: 1px solid rgb(229, 231, 235);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  /* Make long lists scroll smoothly, with a visible scrollbar */
+  overflow: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+  max-height: min(360px, 56vh);
+  min-width: 180px;
+  font-size: var(--cs-cap-label-fs);
+}
+
+/* Scrollbar styling (visible + thin) */
+.csdd__menu { scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9; }
+.csdd__menu::-webkit-scrollbar { width: 10px; }
+.csdd__menu::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+.csdd__menu::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+.csdd__menu::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+.csdd__option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  color: #6b7280;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  /* Ensure equal vertical spacing across all options, regardless of font-weight */
+  padding: 10px 12px;
+  line-height: 1.25;
+  min-height: 36px; /* fixed row height for consistent gaps */
+  white-space: nowrap; /* prevent wrap-induced height changes */
+  display: flex;
+  align-items: center;
+}
+.csdd__option:hover {
+  color: #bd302b;
+}
+.csdd__option[aria-selected="true"] {
+  font-weight: 600;
+  color: #bd302b;
+}
+
+/* PROGRESS */
+.cs__progress {
+  position: relative;
+  margin-top: 6px;
+  height: 14px;
+}
+.cs__progress::before {
+  content: "";
+  position: absolute;
+  left: var(--cs-bar-inset);
+  right: var(--cs-bar-inset);
+  top: 50%;
+  height: 6px;
+  transform: translateY(-50%);
+  background: #d1d5db;
+  border-radius: 999px;
+}
+.cs__progress-fill {
+  position: absolute;
+  left: var(--cs-bar-inset);
+  right: var(--cs-bar-inset);
+  top: 50%;
+  height: 6px;
+  /* Fill spans the full track; actual fill amount controlled by scaleX variable */
+  transform: translateY(-50%) scaleX(var(--cs-p, 0));
+  transform-origin: left center;
+  background: #2cb34b;
+  border-radius: 999px;
+}
+
+/* HEADLINE */
+.cs__headline {
+  text-align: center;
+  font-weight: 700;
+  /* More space below the progress headline to separate from table */
+  margin: 16px 0 18px;
+  color: #6b7280;
+  font-size: var(--cs-headline-fs);
+}
+
+/* TABLE */
+.cs__table {
+  /* Keep layout consistent across zoom levels by not letting the table stretch */
+  flex: 0 0 auto;           /* do not consume remaining space */
+  display: flex;
+  flex-direction: column;
+  /* margin-top now applied on wrapper so pager moves with the table */
+}
+.cs__tableWrap {
+  /* Wrapper anchors table + pager at bottom without shrinking table width */
+  display: block;
+  position: relative;
+  margin-top: auto; /* push block to card bottom */
+}
+
+/* Ensure the pager stacks vertically and hugs the bottom of the table area */
+.cs__tableWrap > .cs__pager {
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.cs__thead {
+  padding: 2px 0;
+  /* Make header-to-first-row gap equal to inter-row spacing */
+  margin-bottom: 6px;
+  font-size: var(--cs-thead-fs);
+  font-weight: 800;
+  color: #6b7280;
+}
+.cs__thead,
+.cs__tr {
+  display: grid;
+  grid-template-columns: var(--cs-bar-inset) max-content 1fr auto var(--cs-bar-inset);
+}
+.cs__thead .cs__th--left {
+  grid-column: 3;
+  text-align: left;
+}
+.cs__thead .cs__th--center {
+  grid-column: 4;
+  text-align: right;
+}
+.cs__tr {
+  padding: 2px 0;
+}
+
+/* (Removed empty .cs__pager rule; styles defined contextually below) */
+
+.cs__tbody {
+  display: grid;
+  row-gap: 6px; /* reduced a bit for a tighter list */
+}
+.cs__tr .cs__td--asset {
+  grid-column: 3;
+  text-align: left;
+  font-size: var(--cs-row-fs);
+}
+.cs__tr .cs__td--value {
+  grid-column: 4;
+  text-align: right;
+  font-size: var(--cs-row-fs);
+}
+
+/* Pager (fallback when pager is a direct child of the section) */
+.cs > .cs__pager {
+  position: absolute;
+  bottom: 10px;
+  right: clamp(8px, calc(var(--cs-bar-inset) - 36px), var(--cs-bar-inset));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* Pager inside tableWrap: stack vertically and hug table bottom */
+.cs__tableWrap > .cs__pager {
+  /* Overlay pager so it doesn't reserve horizontal space or push the Submissions column */
+  position: absolute;
+  bottom: 0px;
+  right: clamp(8px, calc(var(--cs-bar-inset) - 36px), var(--cs-bar-inset));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 2; /* above table rows */
+}
+.cs__pagerBtn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(var(--border-rgb), var(--border-alpha));
+  background: #fff;
+  color: #bd302b;
+}
+.cs__pagerBtn:disabled {
+  opacity: 0.45;
+}
+
+/* ===================== FAVOURITES — MODAL (BLUE THEME) ===================== */
+
+/* Stacking above cards/charts */
+.favmodal {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* Backdrop */
+.favmodal__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 24, 64, 0.28);
+  border: 0;
+  pointer-events: auto;
+}
+
+/* Panel */
+.favmodal__panel {
+  position: relative;
+  width: clamp(560px, 72vw, 860px);
+  /* Reduce overall modal height to avoid towering panel */
+  max-height: min(70vh, 720px);
+  background: #fff;
+  color: var(--text);
+  border: 1px solid #e6edf6;
+  border-radius: 14px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+/* Header (sticky) */
+.favmodal__header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  background: #fff;
+  border-bottom: 1px solid #e6edf6;
+}
+.favmodal__header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #132a45;
+}
+
+/* Close X + neutral buttons */
+.favmodal__x,
+.favmodal__btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #e6edf6;
+  background: #fff;
+  color: #111827;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.04s ease;
+}
+.favmodal__btn:hover,
+.favmodal__x:hover {
+  border-color: #d3dde7;
+  box-shadow: 0 1px 4px rgba(17, 24, 39, 0.08);
+}
+.favmodal__btn:active {
+  transform: translateY(0.5px);
+}
+
+/* Primary buttons (blue) */
+.favmodal__btn--primary {
+  background: var(--badge-blue-bg);
+  width: var(--fa-btn-w);
+  border-radius: 9999px;
+  color: #fff;
+  border-color: var(--badge-blue-bg);
+}
+.favmodal__btn--primary:hover {
+  filter: brightness(0.98);
+}
+.favmodal__btn--primary:disabled {
+  background: #e5e7eb;
+  color: #9ca3af;
+  border-color: #e5e7eb;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* Apply to both footer buttons for consistency */
+.favmodal__actions .favmodal__btn {
+  width: var(--fa-btn-w);
+  border-radius: 9999px;
+  padding: 0;
+}
+
+/* Confirm already has width set; keep it consistent */
+.favmodal__btn--primary {
+  width: var(--fa-btn-w);
+}
+
+/* Hint */
+.favmodal__hint {
+  padding: 12px 18px;
+  font-size: var(--fs-sm);
+  color: #6b7280;
+  background: #f9fafb;
+  border-bottom: 1px solid #e6edf6;
+}
+
+/* List area (scrolls) */
+.favmodal__list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Each row */
+.favmodal__row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #eaf0f6;
+  background: #fff;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
+}
+.favmodal__row:last-child {
+  border-bottom: 0;
+}
+.favmodal__row:hover {
+  background: #f7fafc;
+  border-color: #e6edf6;
+}
+
+/* Row number bubble */
+.favmodal__num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1px solid #e6edf6;
+  background: #fff;
+  color: #7b8a9c;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Name cell */
+.favmodal__name {
+  font-size: var(--fs-sm);
+  /* Match the welcome card muted gray */
+  color: #6b7280 !important;
+  font-weight: 600;
+}
+
+/* Footer (sticky) */
+.favmodal__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid #e6edf6;
+  background: #fff;
+}
+
+/* Make the pill align right edge cleanly */
+.favtoggle {
+  margin-left: auto;
+}
+
+/* Small screens */
+@media (max-width: 640px) {
+  .favmodal__panel {
+    width: min(94vw, 560px);
+  }
+  .favmodal__row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    padding: 12px 12px;
+  }
+}
+
+/* ===================== EXISTING FAVOURITES (cards + pill) ===================== */
+.favcards {
+  position: relative;
+  padding: 5px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.favcards__head {
+  position: relative;
+  text-align: center;
+  font-weight: 700;
+  color: var(--brand-red);
+  font-size: var(--favstrip-heading-fs);
+  line-height: 1.2;
+  padding-inline: 10px;
+  margin-top: 10px;
+}
+.favcards__head::before,
+.favcards__head::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 28%;
+  height: 1px;
+  background: rgba(189, 48, 43, 0.35);
+  transform: translateY(-50%);
+  z-index: 0;
+}
+.favcards__head::before {
+  left: 0;
+}
+.favcards__head::after {
+  right: 0;
+}
+
+.favcards__edit {
+  position: absolute;
+  right: 12px;
+  top: 8px;
+  width: 25px;
+  height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #374151;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 0 0 6px #fff;
+}
+.favcards__edit:hover {
+  background: var(--brand-red);
+  color: #fff;
+  box-shadow: 0 0 0 6px #fff, var(--tile-shadow-active);
+}
+.favcards__edit:focus-visible {
+  outline: 2px solid rgba(189, 48, 43, 0.25);
+  outline-offset: 2px;
+}
+.favcards__edit svg {
+  width: 18px;
+  height: 18px;
+}
+
+.favcards__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: 100%;
+  gap: 12px;
+}
+.favcard {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: stretch;
+  justify-items: start;
+  padding: 16px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--text);
+  border: 1px solid rgba(var(--border-rgb), var(--border-alpha));
+  box-shadow: var(--tile-shadow);
+  min-height: var(--favcard-min-h, 160px);
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s,
+    border-color 0.18s,
+    background 0.18s,
+    color 0.18s;
+}
+.favcard::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 52%;
+  aspect-ratio: 1/1;
+  background-image: var(--fav-ripple);
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: right bottom;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 0;
+}
+.favcard__title {
+  justify-self: stretch;
+  text-align: left;
+  width: 100%;
+  margin: 0 0 10px 0;
+  font-weight: 600;
+  font-size: var(--favstrip-title-fs);
+  line-height: 1.25;
+  color: #5f6670;
+}
+.favcard__icon {
+  align-self: end;
+  justify-self: start;
+  margin-bottom: 2px;
+  width: 36px;
+  height: 36px;
+  color: #6b7280;
+}
+.favcard__icon svg {
+  width: 100%;
+  height: 100%;
+}
+.favcard:hover,
+.favcard:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: var(--tile-shadow-active);
+  background: var(--brand-red);
+  color: #fff;
+  border-color: transparent;
+}
+.favcard:hover .favcard__title,
+.favcard:focus-visible .favcard__title {
+  color: #fff;
+}
+.favcard:hover .favcard__icon,
+.favcard:focus-visible .favcard__icon {
+  color: #fff;
+}
+.favcard:hover::after,
+.favcard:focus-visible::after {
+  filter: brightness(0) invert(1);
+  opacity: 0.35;
+}
+
+/* ===== Yes/No pill — FA behavior & colors (text only) ===== */
+.favtoggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 128px;
+  height: 36px;
+  background: #f5f7fa;
+  border: 1px solid #d3dde7;
+  border-radius: 9999px;
+  overflow: hidden;
+  --thumb-x: 0%;
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+.favtoggle:hover {
+  border-color: #cfd8e3;
+  box-shadow: 0 1px 4px rgba(17, 24, 39, 0.08);
+}
+.favtoggle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  background: #fff;
+  border-right: 1px solid #d3dde7;
+  border-radius: inherit;
+  box-shadow: 0 1px 1px rgba(17, 24, 39, 0.04);
+  transform: translateX(var(--thumb-x));
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.favtoggle:has(.favtoggle__btn:last-child.is-on) {
+  --thumb-x: 100%;
+}
+.favtoggle:has(.favtoggle__btn:last-child.is-on)::before {
+  border-right: 0;
+  border-left: 1px solid #d3dde7;
+}
+
+.favtoggle__btn {
+  position: relative;
+  z-index: 1;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--badge-gray-bg);
+  transition: color 0.15s ease;
+}
+.favtoggle__btn.is-on {
+  font-weight: 800;
+}
+.favtoggle__btn--yes.is-on {
+  color: var(--badge-green-bg);
+}
+.favtoggle__btn--no.is-on {
+  color: var(--badge-red-bg);
+}
+.favtoggle:has(.favtoggle__btn--yes.is-on) .favtoggle__btn--no {
+  color: #94a3b8;
+}
+.favtoggle:has(.favtoggle__btn--no.is-on) .favtoggle__btn--yes {
+  color: #94a3b8;
+}
+.favtoggle__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ===== Recent ===== */
+.recent {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.recent__heading {
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: var(--fs-md);
+  color: #bd302b;
+  border-bottom: 1px solid rgba(var(--border-rgb), var(--border-alpha));
+}
+.recent__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  max-height: var(--recent-body-max-h);
+  display: flex;
+  flex-direction: column;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-gutter: auto;
+}
+.recent__row {
+  display: grid;
+  grid-template-columns: 1fr auto; /* text | date */
+  column-gap: 8px; /* increased gap between text and date */
+  align-items: flex-start; /* top-align text and date */
+  padding: 12px 16px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.recent__row:nth-child(odd) {
+  background: rgba(var(--neutral-rgb), var(--neutral-alpha));
+}
+.recent__row:nth-child(even) {
+  background: rgba(var(--card-rgb), var(--card-alpha));
+}
+
+/* Action link on the right side of each recent row */
+.recent__link {
+  color: var(--brand-blue);
+  text-decoration: none;
+}
+.recent__link:hover {
+  text-decoration: underline;
+}
+
+/* Right-aligned date for list-style Recent Activity */
+.recent__date{
+  color: #a0a5a9;
+  font-weight: 400;
+  white-space: nowrap;
+  align-self: top; /* center date vertically within the row */
+  font-variant-numeric: tabular-nums;
+  /* Slightly smaller than the update title (80%) */
+  font-size: 0.6em;
+}
+
+/* Table variant: ensure top vertical alignment and blue date as well */
+.rca-cell{ padding:10px 12px; border:1px solid rgba(var(--border-rgb), var(--border-alpha)); vertical-align: top; }
+.rca-cell--date{ text-align:right; white-space:nowrap !important; color: var(--brand-blue); font-weight:400; min-width:140px; }
+
+/* ===== Recent Activity: structured table (rca-*) =====
+   The component `src/pages/home/RecentActivity.jsx` renders a two-column table with
+   a fixed-width, right-aligned date column. These styles were previously in
+   Home.css; they are duplicated here so Home.jsx (which imports HomeCombined.css)
+   gets the correct formatting. */
+.rca-table{ width:100%; border-collapse:separate; border-spacing:0; table-layout:auto; --rca-date-w:20%; }
+.rca-table .rca-col-text{ width: calc(100% - var(--rca-date-w)); }
+.rca-table .rca-col-date{ width: var(--rca-date-w); }
+
+/* Subtle zebra striping that matches the card theme */
+.rca-table > tbody > tr:nth-child(odd) > td{ background-color: rgba(var(--neutral-rgb), var(--neutral-alpha)); color: var(--text); }
+.rca-table > tbody > tr:nth-child(even) > td{ background-color: rgba(var(--card-rgb), var(--card-alpha)); color: var(--text); }
+
+/* Fallback explicit classes in case nth-child gets overridden elsewhere */
+.rca-row--odd > td{ background-color: rgba(var(--neutral-rgb), var(--neutral-alpha)); color: var(--text); }
+.rca-row--even > td{ background-color: rgba(var(--card-rgb), var(--card-alpha)); color: var(--text); }
+
+.rca-cell{ padding:10px 12px; border:1px solid rgba(var(--border-rgb), var(--border-alpha)); }
+.rca-cell--text{ color: var(--text); }
+.rca-cell--date{ text-align:right; white-space:nowrap !important; color:#64748b; font-weight:600; min-width:140px; vertical-align: middle; }
+.rca-date{ white-space:nowrap; display:inline-block; font-variant-numeric: tabular-nums; }
+/* Make Recent Activity table date slightly smaller than the update title (80%) */
+.rca-cell--date,
+.rca-date{ font-size: 0.8em; }
+
+/* ===== Chart ===== */
+.chart {
+  padding: 6px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  font-size: var(--fs-sm);
+}
+.chart__head {
+  position: relative;
+  z-index: 3;
+  /* allow head height to auto-adjust for stacked year selector while keeping min height */
+  min-height: var(--chart-head-h);
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  padding: 5px 10px 8px 10px;
+  margin-top: -2px;
+}
+.chart__top { display: flex; align-items: center; justify-content: space-between; min-height: calc(var(--chart-head-h) - 8px); }
+.chart__bottom { display: flex; align-items: center; gap: 8px; }
+/* FY/CY pill toggle with sliding red indicator */
+.chart__pill,
+.pill_shell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: #f1f5f9;
+  /* configurable sizing so shell = 2*button + gap + 2*padding */
+  --shell-pad: 0px; /* remove horizontal side space */
+  --gap: 0px; /* no gap between buttons so red bg spans true 50% */
+  --pill-btn-w: 48px; /* base width of each half; used only for overall width calc */
+  padding: 0; /* no left/right space */
+  gap: 0;
+  height: 3.25vh;
+  box-shadow: inset 0 0 0 1px #e2e8f0;
+  overflow: hidden; /* clip the moving indicator */
+  width: calc((var(--pill-btn-w) * 2) + var(--gap) + (var(--shell-pad) * 2));
+  font-size: var(--fs-sm);
+}
+/* Moving red slider under the active option */
+.chart__pill::before,
+.pill_shell::before {
+  content: "";
+  position: absolute;
+  /* Fill full vertical height; cover exactly half of pill width */
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%; /* half of shell width */
+  border-radius: 9999px;
+  background: var(--brand-red);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25);
+  transform: translateX(0%);
+  transition: transform 220ms cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+/* Slide to the right when FY is active: move one button width + the gap */
+.chart__pill[data-active="FY"]::before,
+.pill_shell[data-active="FY"]::before { transform: translateX(100%); }
+@media (prefers-reduced-motion: reduce) {
+  .chart__pill::before,
+  .pill_shell::before { transition: none; }
+}
+.chart__pillBtn,
+.pillbtn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 6px 0; /* remove horizontal padding so text centers over red bg */
+  border-radius: 9999px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  line-height: 1;
+  font-size: var(--fs-sm);
+  position: relative; /* stack above slider */
+  z-index: 1;
+  transition: color 180ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: center; /* center FY/CY title within button */
+  text-align: center;
+  flex: 1 1 50%; /* each button takes half width */
+}
+/* Active text becomes white on brand red background */
+.chart__pillBtn.is-active,
+.pillbtn.is-active { color: #ffffff; text-shadow: 0 1px 0 rgba(0,0,0,0.12); }
+.chart__pillBtn:focus-visible { outline: 2px solid #94a3b8; outline-offset: 2px; }
+.chart__title {
+  font-weight: 700;
+  font-size: var(--chart-title-fs);
+  color: #2a2f36;
+}
+.chart__actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+
+/* Action buttons */
+.chart__btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(var(--border-rgb), var(--border-alpha));
+  background: #fff;
+  color: #444;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s,
+    transform 0.1s,
+    box-shadow 0.15s;
+}
+.chart__btn:hover {
+  background: var(--brand-red);
+  color: #fff;
+  border-color: transparent;
+  transform: translateY(-1px);
+  /* Removed red bottom shadow on hover */
+}
+.chart__btn.is-active {
+  background: var(--brand-red);
+  color: #fff;
+  border-color: transparent;
+  /* Removed red bottom shadow when active */
+}
+
+/* Chart body */
+.chart__body {
+  --chart-h: auto;
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+.chart__body--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+}
+.chart__emptyCapsule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid #e2e8f0;
+  box-shadow: inset 0 -1px 0 rgba(17, 24, 39, 0.02);
+}
+.chart__body--pie { overflow: hidden; }
+.chart__body .highcharts-container,
+.chart__body .highcharts-root {
+  width: 100% !important;
+  height: 100% !important;
+  font-size: var(--fs-sm);
+}
+
+/* Data labels: allow wrapping within a sensible width so text stays inside the card */
+.chart__body--pie .highcharts-data-labels span {
+  white-space: normal !important;
+  display: inline-block;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  /* Responsive cap: grows on wider cards, capped on small screens */
+  max-width: clamp(120px, 26vw, 260px);
+}
+
+/* Connector lines overlay for multi-pie */
+.chart__links {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  z-index: 0; /* behind pies */
+}
+.chart__pies { position: relative; z-index: 10; will-change: transform, margin-left; transform: translateZ(0); }
+.chart__links.is-on { opacity: 1; }
+.chart__links line {
+  stroke: #cbd5e1;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.chart__links polyline {
+  stroke: #cbd5e1;
+  stroke-width: 2;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Racing dashed animation */
+@keyframes dash-race {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -24; }
+}
+.chart__links--race line,
+.chart__links--race polyline {
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
+  animation: dash-race 0.9s linear 0s 1 both; /* run once, keep final state */
+}
+
+/* Moving dot that travels from source (x1) to destination (x2) */
+@keyframes link-dot-move {
+  from { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(var(--dx, 0px), var(--dy, 0px)); opacity: 1; }
+}
+.chart__links--raceDot .chart__raceDot {
+  fill: #cbd5e1;
+  r: 3.5; /* default radius if not set inline */
+  transform: translateX(0);
+  /* Use the SVG viewBox/user units for translation to match cx/cy units */
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: link-dot-move 0.9s linear 0s 1 both;
+}
+
+/* Overlay year selector for pie: top-left corner inside chart body */
+.chart__overlayYear {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3; /* below pies (which are intentionally outermost) */
+}
+
+/* Multi-pie layout */
+.chart__pies {
+  position: relative;
+  z-index: 10; /* keep pies as the outermost layer inside the chart body */
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  align-items: center;
+  justify-items: center;
+}
+.chart__pies--single { grid-template-columns: 1fr; }
+.chart__pies--double { grid-template-columns: repeat(3, 1fr); }
+.chart__pies--triple { grid-template-columns: repeat(3, 1fr); }
+.chartPie {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.chartPie__canvas .highcharts-container, .chartPie__canvas .highcharts-root {
+  width: 100% !important;
+  height: 100% !important;
+}
+/* Inner canvas that holds the chart; flexes so caption can sit below */
+.chartPie__canvas {
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0; /* allow flex child to shrink within container */
+}
+/* Caption under each pie */
+.chartPie__caption {
+  margin-top: 6px;
+  /* font-size: var(--chart-title-fs); */
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--text);
+  text-align: center;
+}
+.chart__pies--single .chartPie--asset { grid-column: 1 / 2; }
+.chart__pies--double .chartPie--asset { grid-column: 1 / 2; }
+.chart__pies--double .chartPie--tumor { grid-column: 2 / 4; }
+.chart__pies--triple .chartPie--asset { grid-column: 1 / 2; }
+.chart__pies--triple .chartPie--tumor { grid-column: 2 / 3; }
+.chart__pies--triple .chartPie--indic { grid-column: 3 / 4; }
+.chartPie--tumor { grid-column: 2 / 3; }
+.chartPie--indic { grid-column: 3 / 4; }
+.chartPie.is-hidden { opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+.chartPie:not(.is-hidden) { transition: opacity 220ms ease; }
+.chartPie.is-exit { opacity: 0; pointer-events: none; }
+
+@container (max-width: 900px) {
+  .chart__pies {
+    grid-template-columns: 1fr;
+  }
+  .chartPie--asset,
+  .chartPie--tumor,
+  .chartPie--indic {
+    grid-column: auto / auto;
+  }
+}
+
+/* Medium/narrow containers: use two columns so pies flow as 2,2,1 (or 2,1 for three pies) */
+@container (max-width: 1300px) and (min-width: 901px) {
+  .chart__pies,
+  .chart__pies--double,
+  .chart__pies--triple {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  /* Reset any manual grid-column placement so auto flow creates rows */
+  .chartPie--asset,
+  .chartPie--tumor,
+  .chartPie--indic { grid-column: auto / auto; }
+}
+
+/* Force Highcharts tooltips to be fully opaque (no see-through) */
+.chart__body .highcharts-tooltip,
+.chart__body .highcharts-tooltip > span,
+.chart__body .highcharts-tooltip > div {
+  background: #ffffff !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* For SVG tooltips (non-HTML), force the label box fill to opaque white */
+.chart__body .highcharts-tooltip .highcharts-label-box,
+.chart__body .highcharts-tooltip-box .highcharts-label-box {
+  fill: #ffffff !important;
+  fill-opacity: 1 !important;
+  stroke-opacity: 1 !important;
+  filter: none !important;
+}
+/* Ensure a visible solid border if needed */
+.chart__body .highcharts-tooltip-box {
+  border: 1px solid #e2e8f0 !important;
+}
+
+/* ===== Table inside chart: equal column widths ===== */
+.chart__body--table {
+  flex: 1;
+  min-height: 240px;
+  display: flex;
+  overflow: hidden; /* let inner wrapper scroll so its border stays visible */
+  border-radius: 10px;
+  background: #fff;
+}
+.chart__tableWrap {
+  width: 100%;
+  border: 1px solid rgba(229, 231, 235, 0.95);
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: auto; /* scroll inside the bordered wrapper */
+  position: relative; /* anchor for sticky children */
+}
+.chart__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed; /* equal widths */
+  font-size: var(--fs-sm);
+  color: var(--text);
+  font-weight: 400;
+}
+.chart__table tr.chart__exp { cursor: pointer; user-select: none; }
+.chart__table tr.chart__exp:hover td { background: #fafbfd; }
+.chart__table tr.chart__exp:focus-visible td { box-shadow: inset 0 0 0 2px #e6edf6; background: #f7fafc; }
+.chart__table th,
+.chart__table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(229, 231, 235, 0.8);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chart__table th:first-child,
+.chart__table td:first-child {
+  text-align: center;
+  font-weight: 400;
+}
+/* left-align "Asset" header + values */
+.chart__table th:nth-child(2),
+.chart__table td:nth-child(2) {
+  text-align: left;
+  font-weight: 600;
+}
+/* Ensure parent table numeric/year columns are centered (wins over earlier rules) */
+.chart__table th:nth-child(n+3),
+.chart__table td:nth-child(n+3) {
+  text-align: center;
+}
+.chart__table thead th {
+  background: rgba(243, 244, 246, 0.5);
+  font-weight: 700;
+}
+
+/* --- Sticky header behavior --- */
+/* Always freeze parent table header while scrolling (regardless of expanded rows).
+   Stick the entire THEAD so we can render a continuous bottom border. */
+.chart__tableWrap .chart__table thead {
+  position: sticky;
+  top: 0;
+  z-index: 6; /* above subtable header/caption and body rows */
+  /* Ensure a visible separator line while the header is frozen */
+  border-bottom: 1px solid rgba(229, 231, 235, 0.95);
+  /* Some browsers collapse table borders differently; shadow guarantees the line */
+  box-shadow: 0 1px 0 rgba(229, 231, 235, 0.95);
+  /* Provide a solid-ish background under the sticky header */
+  background: rgba(243, 244, 246, 0.85);
+}
+/* Default: keep any sub-table header sticky as well, even without wrapper flags */
+.chart__tableWrap .chart__subtable thead {
+  position: sticky;
+  top: 0;               /* no caption offset in default state */
+  z-index: 4;           /* below parent header, above body rows */
+  background: rgba(248, 250, 252, 0.92);
+}
+/* Make header cells sticky too for cross-browser stability; inherit thead's top */
+.chart__tableWrap .chart__subtable thead th {
+  position: sticky;
+  top: inherit;           /* follow the thead offset (0 or var(--subhead-h)) */
+  z-index: 5;             /* above thead container to ensure visibility */
+  background: inherit;    /* maintain solid background while stuck */
+}
+/* Allow the expanded sub-table header to stick to the top of the scroll area */
+.chart__tableWrap.has-open .chart__subwrap { overflow-y: visible; }
+/* Make the red caption bar sticky and define its height via a CSS var */
+.chart__tableWrap.has-open .chart__subhead {
+  --subhead-h: 36px;
+  position: sticky;
+  top: 0;             /* stick to top of the scroll area */
+  z-index: 5;         /* above the subtable header */
+  background: rgba(243, 244, 246, 0.5);
+}
+/* Then pin the subtable header just under the sticky caption */
+/* Prefer sticking the entire THEAD to improve cross-browser behavior inside tables */
+.chart__tableWrap.has-open .chart__subtable thead {
+  position: sticky;
+  top: var(--subhead-h, 36px);
+  z-index: 4; /* above body rows, below caption */
+  /* Ensure the sub-table header stays visible and readable when frozen */
+  background: rgba(248, 250, 252, 0.92);
+}
+/* Reset cell positioning inside sticky thead to avoid conflicts */
+.chart__tableWrap.has-open .chart__subtable thead th { position: static; }
+/* Make sure the inner table establishes a containing block */
+.chart__tableWrap.has-open .chart__subtable { position: relative; }
+
+/* Fallback: apply sticky to any open subrow even if the wrapper class is missing */
+.chart__tableWrap .chart__subrow.is-open .chart__subwrap { overflow-y: visible; }
+.chart__tableWrap .chart__subrow.is-open .chart__subhead {
+  --subhead-h: 36px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(243, 244, 246, 0.5);
+}
+.chart__tableWrap .chart__subrow.is-open .chart__subtable { position: relative; }
+.chart__tableWrap .chart__subrow.is-open .chart__subtable thead {
+  position: sticky;
+  top: var(--subhead-h, 36px);
+  z-index: 4;
+  /* Match the sticky styling used when wrapper has `has-open` */
+  background: rgba(248, 250, 252, 0.92);
+  /* border-bottom: 1px solid rgba(229, 231, 235, 0.95); */
+}
+.chart__tableWrap .chart__subrow.is-open .chart__subtable thead th { position: static; }
+
+/* Re-enable sticky for header cells so sub-table header freezes under parent scroll */
+.chart__tableWrap.has-open .chart__subtable thead th,
+.chart__tableWrap .chart__subrow.is-open .chart__subtable thead th {
+  position: sticky;
+  top: var(--subhead-h, 36px);
+  z-index: 5;           /* above rows, under parent header */
+  background: inherit;  /* keep solid background while stuck */
+}
+
+/* colored dots for asset names in table */
+.chart__dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* Expand/collapse row cell, wrapper, and animation (kept in chart section) */
+.chart__subrow td { padding: 0; border: 0; background: transparent; }
+.chart__table tr.chart__subrow:not(.is-open) td { background: transparent !important; line-height: 0; font-size: 0; }
+.chart__table tr.chart__subrow.is-open td { font-size: inherit; line-height: inherit; background: transparent !important; }
+.chart__subrow:not(.is-open) { height: 0; visibility: collapse; }
+.chart__subrow.is-open { visibility: visible; }
+.chart__subcell { padding: 0; }
+.chart__subwrap { margin: 0; padding: 0; border: 0; background: transparent; border-radius: 10px; overflow-x: auto; overflow-y: hidden; max-height: 0; opacity: 0; transform: translateY(-4px); transition: max-height 280ms ease, opacity 200ms ease, transform 200ms ease, margin 200ms ease, padding 200ms ease, background-color 200ms ease, border-color 200ms ease; }
+.chart__subrow.is-open .chart__subwrap { margin: 8px 0 12px 0; padding: 0px 0; background: #ffffff; box-shadow: inset 0 0 0 1px #eef2f7; max-height: 1200px; opacity: 1; transform: translateY(0); }
+
+/* Expanded inner table UI (in chart section) */
+.chart__subcontainer { margin: 0 auto; }
+.chart__subhead { font-weight: 700; color: var(--brand-red); /*margin: 2px 0 10px;*/ font-size: var(--fs-sm); }
+.chart__subtable { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: var(--fs-sm); font-weight: 400; }
+.chart__subtable thead th { padding: 10px 10px; font-weight: 600; background: rgba(248, 250, 252, 0.8); color: #111827; border-bottom: 0; }
+.chart__subtable thead th, .chart__subtable tbody td { text-align: center; }
+.chart__subtable tbody td { padding: 9px 10px; border-bottom: 1px solid rgba(229, 231, 235, 0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chart__subtable tbody tr:nth-child(odd) td { background: rgba(var(--neutral-rgb), 0.65); }
+/* Remove bottom border on the last row in expanded subtable */
+.chart__subtable tbody tr:last-child td { border-bottom: 0; }
+.chart__subth--left { text-align: left; }
+.chart__subth--num { text-align: center; }
+.chart__subname { text-align: left; }
+.chart__subval { text-align: center; color: var(--text); font-weight: 400; }
+
+/* Ensure expanded table 2nd column body stays normal-weight (not inheriting Asset’s 600) */
+.chart__subtable tbody td:nth-child(2) { font-weight: 400; }
+
+/* ===== Expandable table UI ===== */
+.chart__exp {
+  text-align: center;
+  padding-inline: 6px !important;
+}
+.chart__expbtn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(var(--border-rgb), var(--border-alpha));
+  background: #fff;
+  color: #6b7280;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s;
+}
+.chart__expbtn:hover {
+  background: #f8fafc;
+  box-shadow: 0 1px 4px rgba(17,24,39,.08);
+}
+.chart__expbtn.is-open svg {
+  transform: rotate(180deg);
+  transition: transform .15s ease;
+}
+
+/* ===== Smooth expand/collapse for detail rows ===== */
+.chart__subrow td {
+  background: rgba(var(--neutral-rgb), var(--neutral-alpha));
+  padding-top: 0;              /* collapsed spacing = 0 */
+  padding-bottom: 0;
+  transition: padding 220ms ease, background-color 220ms ease;
+}
+/* when open, restore spacing */
+.chart__subrow.is-open td {
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+
+/* animated container */
+.chart__subwrap {
+  margin: 8px 0 12px 0;
+  border: 1px solid rgba(var(--border-rgb), var(--border-alpha));
+  border-radius: 12px;
+  background: #fff;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.06);
+  /* Enable container queries for responsive column logic */
+  container-type: inline-size;
+
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    max-height 300ms ease,
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+.chart__subrow.is-open .chart__subwrap {
+  max-height: 1200px; /* large enough for content */
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Section header */
+.chart__subhead {
+  padding: 10px 12px;
+  font-weight: 700;
+  color: var(--brand-red);
+  border-bottom: 1px solid rgba(var(--border-rgb), var(--border-alpha));
+  font-size: var(--fs-sm);
+  background: rgba(243, 244, 246, 0.5);
+}
+
+/* Inner table: same grid as parent (Asset + years) */
+.chart__subtable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+.chart__subtable thead th {
+  padding: 10px 10px;
+  font-weight: 600;
+  background: rgba(248, 250, 252, 0.8);
+  color: #111827;
+  border-bottom: 0;
+}
+.chart__subtable thead th,
+.chart__subtable tbody td {
+  text-align: center;
+}
+.chart__subtable tbody td {
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(229, 231, 235, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chart__subtable tbody tr:nth-child(odd) td {
+  background: rgba(var(--neutral-rgb), 0.65);
+}
+
+/* Subtle indication chip */
+.chip {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 9999px;
+  color: var(--text);
+  line-height: 1.1;
+  font-size: var(--fs-sm);
+}
+
+/* Inline legend explaining line styles (Actuals vs Forecasted) */
+.chart__legendKey {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.chart__kItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  white-space: nowrap;
+}
+.chart__kSwatch {
+  display: inline-block;
+  width: 32px;
+  height: 0;
+  border-top: 3px solid #94a3b8; /* neutral stroke */
+  border-radius: 2px;
+}
+.chart__kSwatch--solid {
+  border-top-style: solid;
+  opacity: 0.95;
+}
+.chart__kSwatch--dash {
+  border-top-style: dashed;
+  opacity: 0.9;
+}
+
+/* ===== Column spans ===== */
+@media (min-width: 1024px) {
+  .home-col--welcome {
+    grid-column: span 4;
+  }
+  .home-col--cycle {
+    grid-column: span 5;
+  }
+  .home-col--favstrip {
+    grid-column: span 3;
+  }
+  .home-col--recent {
+    grid-column: span 4;
+  }
+  .home-col--chart {
+    grid-column: span 8;
+  }
+}
+
+/* Ensure Welcome + Cycle sit side-by-side and push Favourites to next line on medium widths */
+/* @container home (max-width: 1400px) {
+  .home-grid { grid-template-columns: repeat(12, 1fr); }
+  /* .home-col--welcome { grid-column: span 6; grid-row: 1; }
+  .home-col--cycle { grid-column: span 6; grid-row: 1; }
+  .home-col--favstrip { grid-column: span 12; grid-row: 2; } */
+/* } */
+
+/* Tablet: show two cards per row without shrinking card width */
+@media (min-width: 768px) and (max-width: 1400px) {
+  .home-col { grid-column: span 6; }
+}
+
+/* Mobile and small widths: one card per row (up to 5 rows for 5 cards) */
+@media (max-width: 767.98px) {
+  .home-col { grid-column: span 12; }
+}
+
+/* Desired layout for smaller/medium screens: 2,2,1 rows (welcome+cycle, fav+recent, chart) */
+@container home (min-width: 768px) and (max-width: 1400px) {
+  .home-grid { grid-template-columns: repeat(12, 1fr); }
+  /* Row 1 */
+  .home-col--welcome { grid-column: span 6; grid-row: 1; }
+  .home-col--cycle   { grid-column: span 6; grid-row: 1; }
+  /* Row 2 */
+  .home-col--favstrip{ grid-column: span 6; grid-row: 2; }
+  .home-col--recent  { grid-column: span 6; grid-row: 2; }
+  /* Row 3 */
+  .home-col--chart   { grid-column: span 12; grid-row: 3; }
+}
+
+@media (min-width: 1440px) {
+  .home-col:nth-child(1) {
+    grid-column: span 3;
+  }
+  .home-col:nth-child(2) {
+    grid-column: span 5;
+  }
+  .home-col:nth-child(3) {
+    grid-column: span 4;
+  }
+  .home-col:nth-child(4) {
+    grid-column: span 3;
+  }
+  .home-col:nth-child(5) {
+    grid-column: span 9;
+  }
+  .home-col:nth-child(1),
+  .home-col:nth-child(4) {
+    padding-right: clamp(10px, 1.2vw, 18px);
+  }
+  .home-col:nth-child(2),
+  .home-col:nth-child(5) {
+    padding-left: clamp(10px, 1.2vw, 18px);
+  }
+}
+
+/* Parent table: keep 2nd column (Asset) left-aligned */
+.chart__table th:nth-child(2),
+.chart__table td:nth-child(2) {
+  text-align: left;
+}
+
+/* Expanded subtable: center 2nd column (first year) */
+.chart__subtable thead th:nth-child(2),
+.chart__subtable tbody td:nth-child(2) {
+  text-align: center;
+}
+
+/* Optionally, center the expanded row’s wrapper cell as well */
+.chart__subrow td:nth-child(2) {
+  text-align: center;
+}
+
+/* ===== Typography cleanup: color + weights (final overrides) ===== */
+/* Default text color and weight across parent and expanded tables */
+.chart__table,
+.chart__table th,
+.chart__table td,
+.chart__subtable,
+.chart__subtable th,
+.chart__subtable td {
+  color: var(--text);
+  font-weight: 400;
+}
+
+/* Headers slightly heavier */
+.chart__table thead th,
+.chart__subtable thead th {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Parent table: Asset column (2nd) heavier */
+.chart__table th:nth-child(2),
+.chart__table td:nth-child(2) {
+  font-weight: 600;
+}
+
+/* Expanded subtable: Indication column (1st) heavier */
+.chart__subtable th:first-child,
+.chart__subtable td:first-child {
+  font-weight: 600;
+}
+
+/* --- Subtable improvements: responsive widths based on box width --- */
+/* The table fills the box; enforce a minimum so horizontal scroll appears if needed */
+.chart__subtable { min-width: calc((var(--sub-year-col-w, 92px) * var(--sub-year-cols, 8)) + var(--sub-indic-min, 220px) + var(--sub-indic-extra, 0px)); }
+/* Indication column width follows measured content (min) plus optional extra */
+.chart__subtable col.subcol--indic {
+  width: calc(var(--sub-indic-min, 280px) + var(--sub-indic-extra, 0px));
+}
+/* Year columns split the remaining width equally, but never go below a readable minimum */
+.chart__subtable col.subcol--year {
+  width: max(
+    var(--sub-year-col-w, 92px),
+    calc((100% - (var(--sub-indic-min, 280px) + var(--sub-indic-extra, 0px))) / var(--sub-year-cols, 8))
+  );
+}
+
+/* When the available box width is small, give the Indication column a larger share
+   and squeeze year columns slightly to keep the first column readable. */
+@container (max-width: 940px) {
+  .chart__subtable col.subcol--indic {
+    width: calc(var(--sub-indic-min, 320px) + var(--sub-indic-extra, 0px));
+  }
+  .chart__subtable col.subcol--year {
+    width: max(
+      80px,
+      calc((100% - (var(--sub-indic-min, 320px) + var(--sub-indic-extra, 0px))) / var(--sub-year-cols, 8))
+    );
+  }
+}
+
+/* Removed equal-width rule on wide containers to allow larger Indication column
+   and preserve horizontal scroll when needed. */
+.chart__subtable td:first-child,
+.chart__subtable th:first-child {
+  white-space: nowrap;   /* single line */
+  overflow: visible;      /* allow full text to be visible */
+  text-overflow: clip;    /* no ellipsis */
+  text-align: left;      /* keep indication column left-aligned */
+}
+/* Horizontal scroll when table overflows available width */
+.chart__subwrap { scrollbar-width: thin; }
+.chart__subwrap::-webkit-scrollbar { height: 10px; }
+.chart__subwrap::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+.chart__subwrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+.chart__subwrap::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* Global font family: apply Roboto everywhere */
+html, body { font-family: var(--ff); }
+body, button, input, select, textarea { font-family: var(--ff); }
+/* Ensure charts inherit Roboto even if Highcharts injects inline SVG text
+   Also force SVG text (axes, ticks, legend) to use the small body size exactly (e.g., 12.88px) */
+.chart__body .highcharts-root,
+.chart__body .highcharts-root text {
+  font-family: var(--ff) !important;
+  font-size: var(--fs-sm) !important;
+}

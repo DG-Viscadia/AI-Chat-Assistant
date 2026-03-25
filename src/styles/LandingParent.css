@@ -1,0 +1,94 @@
+/* ===== Two-column shell ===== */
+.landing-container{
+  display:flex;
+  height:100vh;
+  width:100vw;
+  align-items:stretch;
+  overflow-x: clip; /* avoid 100vw wave causing horiz scroll */
+}
+
+/* ----- LEFT side ----- */
+.landing-left{ position:relative; flex:1; overflow:hidden; }
+.landing-left .bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.landing-left .overlay{ position:absolute; inset:0; background:linear-gradient(to bottom, transparent, rgba(0,0,0,.4), #000); }
+.landing-left .title{
+  position: absolute;
+  bottom: 3rem;
+  left: 50%;
+  transform: translateX(-50%);
+
+  /* NEW: center multi-line text */
+  text-align: center;
+  width: min(90%, 560px);   /* any width is fine; this keeps it readable */
+  
+  font-size: 2rem;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0,0,0,.5);
+}
+
+/* ----- RIGHT side ----- */
+.lp-right{
+  position:relative;
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  padding:0 2rem;
+  overflow:visible; /* allow wave (100vw) to extend */
+}
+
+/* Both logo and form share the same width */
+.lp-shell{
+  position:relative;
+  z-index:1; /* above wave */
+  width:100%;
+  max-width: var(--lp-max, var(--auth-form-max, 520px));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* Logo centered with the same container as the form */
+.lp-logo{
+  width:100px;
+  height:auto;
+  margin:0 auto 1rem auto;
+  object-fit:contain;
+}
+
+/* Ensure any form inside fills the shell width */
+.lp-content{ width:100%; }
+
+/* ----- Wave acts like a page-wide background behind the right pane ----- */
+.lp-wave{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  bottom:0;
+
+  width:100vw;     /* stretch by page width */
+  height:auto;     /* keep aspect ratio */
+  object-fit:contain;
+  object-position:bottom center;
+
+  z-index:0;
+  pointer-events:none;
+  opacity:1;
+}
+
+/* small bottom breathing room so content doesn't sit on the wave */
+@media (min-height:640px){
+  .lp-right{ padding-bottom:12px; }
+}
+
+/* Blur logo, wave, and form content when a modal is open on the right pane */
+.lp-right.is-editing .lp-logo,
+.lp-right.is-editing .lp-wave,
+.lp-right.is-editing .lp-content > *:not(.modal-backdrop) {
+  filter: blur(0.3px);
+  opacity: .6;
+  pointer-events: none;
+  transition: filter .15s ease, opacity .15s ease;
+}

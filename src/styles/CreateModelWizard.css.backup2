@@ -1,0 +1,164 @@
+/* src/styles/CreateModelWizard.css */
+/* Minimal overrides - uses Report Automation CSS classes */
+
+/* Match Report Automation base font sizing */
+.create-model-wizard {
+  --base-font: 12px;
+}
+
+@media (max-width: 1024px) {
+  .create-model-wizard {
+    --base-font: clamp(12px, 1.45vmin, 14.5px);
+  }
+}
+
+/* Step 1 Filters Container - match Report Automation grid */
+.create-model-wizard .ra-step1-filters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+@media (max-width: 1200px) {
+  .create-model-wizard .ra-step1-filters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .create-model-wizard .ra-step1-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Individual Filter Group */
+.create-model-wizard .ra-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Filter Labels - match Report Automation */
+.create-model-wizard .ra-filter-label {
+  font-size: var(--base-font);
+  font-weight: 600;
+  color: var(--data-ink) !important;
+  padding-left: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+/* Filter Inputs and Selects - match Report Automation controls */
+.create-model-wizard .ra-filter-input,
+.create-model-wizard .ra-filter-select,
+.create-model-wizard select.ra-filter-input,
+.create-model-wizard .ra-step2-form select,
+.create-model-wizard .ra-step1-filters select {
+  height: var(--ra-input-height);
+  padding: max(1vmin, 11px) max(1.2vmin, 12px);
+  border: var(--ra-input-border-width) solid #e5e7eb;
+  border-radius: var(--ra-input-radius);
+  font-size: var(--base-font);
+  color: var(--data-ink);
+  background: #ffffff;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* CRITICAL: Override ALL select dropdown native styling */
+div.create-model-wizard .ra-step1-filters select.ra-filter-input,
+div.create-model-wizard .ra-filter-group select.ra-filter-input,
+div.create-model-wizard select.ra-filter-input,
+.create-model-wizard .ra-step1-filters select.ra-filter-input,
+.create-model-wizard .ra-filter-group select.ra-filter-input,
+.create-model-wizard select.ra-filter-input {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-color: #ffffff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 16px !important;
+  padding-right: 40px !important;
+  cursor: pointer !important;
+}
+
+/* Hide native IE/Edge dropdown arrow */
+div.create-model-wizard .ra-step1-filters select.ra-filter-input::-ms-expand,
+div.create-model-wizard .ra-filter-group select.ra-filter-input::-ms-expand,
+div.create-model-wizard select.ra-filter-input::-ms-expand,
+.create-model-wizard .ra-step1-filters select.ra-filter-input::-ms-expand,
+.create-model-wizard .ra-filter-group select.ra-filter-input::-ms-expand,
+.create-model-wizard select.ra-filter-input::-ms-expand {
+  display: none !important;
+}
+
+.create-model-wizard .ra-filter-input:focus,
+.create-model-wizard .ra-filter-select:focus,
+.create-model-wizard select.ra-filter-input:focus {
+  outline: none;
+  border-color: #9ca3af;
+}
+
+.create-model-wizard .ra-filter-input::placeholder {
+  color: #9aa3af;
+  font-size: var(--base-font);
+}
+
+.create-model-wizard .ra-form-error {
+  font-size: 11px;
+  color: #ef4444;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+/* Add New Asset Link */
+.create-model-wizard .ra-add-new-link {
+  all: unset;
+  color: #ef4444;
+  font-size: var(--base-font);
+  font-weight: 400;
+  cursor: pointer;
+  margin-top: 4px;
+  display: inline-block;
+  transition: opacity 0.2s ease;
+}
+
+.create-model-wizard .ra-add-new-link:hover {
+  opacity: 0.8;
+}
+
+/* Checkbox Cards */
+.create-model-wizard .ra-checkbox-card:hover {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* Spinner Animation */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Button Sizing Consistency */
+.create-model-wizard .ra-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-width: 120px !important;
+  width: auto !important;
+}
+
+.create-model-wizard .ra-btn-large {
+  height: 44px !important;
+  padding: 0 24px !important;
+  width: auto !important;
+}
+
+/* Buttons now use Report Automation button classes */

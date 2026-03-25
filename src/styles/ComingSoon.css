@@ -1,0 +1,104 @@
+/* ===== ComingSoon – self-contained ===== */
+:root{
+  /* Pull from your theme if present; otherwise fallbacks */
+  --ink: #6C757D;
+  --muted: var(--data-ink, #6b7280);
+  --surface: var(--input-bg, #f6f7f9);
+  --card: var(--card-bg, #ffffff);
+  /* --border: var(--border, #e5e7eb); */
+  --danger: #BD302B;
+  --danger-hover: #a42824;
+}
+
+/* Container variants */
+.cs-wrap{ width: 100%; }
+.cs-wrap.is-pane {
+  /* Fill exact space between header and footer, considering padding */
+  height: calc(98vh - var(--header-h, 72px) - var(--footer-h, 56px));
+  box-sizing: border-box; /* Ensure padding is included within the height */
+  display: grid;
+  place-items: center;
+  padding-inline: 16px;
+  padding-block: 0;
+  background: transparent;
+  overflow: hidden; /* Ensure no scrollbar appears */
+}
+.cs-wrap.is-full{
+  /* optional full-screen mode if you ever need it */
+  min-height: calc(100vh - var(--header-h, 72px) - var(--footer-h, 56px));
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  padding: clamp(16px, 4vmin, 32px);
+}
+
+.cs-card{
+  width: min(960px, 100%);
+  margin: 0 auto;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: clamp(20px, 4.8vmin, 40px);
+  box-shadow: 0 24px 60px rgba(0,0,0,.06);
+}
+
+.cs-ill{
+  width: clamp(220px, 48vmin, 520px);
+  height: auto;
+  display: block;
+  margin: 0 auto clamp(10px, 2.4vmin, 18px);
+  user-select: none;
+}
+
+.cs-title{
+  margin: 0 0 10px 0;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-size: clamp(28px, 5.6vmin, 48px);
+}
+.cs-sub{
+  margin: 0 0 clamp(16px, 3.2vmin, 24px) 0;
+  color: var(--muted);
+  font-size: clamp(14px, 2vmin, 18px);
+  line-height: 1.55;
+}
+
+/* Optional countdown */
+.cs-count{
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  margin-bottom: clamp(12px, 2vmin, 18px);
+  color: var(--ink);
+}
+.cs-count-val{ font-weight: 700; letter-spacing: .2px; }
+.cs-count-eta{ color: var(--muted); }
+
+/* Actions */
+.cs-actions{
+  display: inline-flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cs-btn{
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.cs-btn.danger{
+  color: #fff;
+  background: var(--danger);
+  /* box-shadow: 0 10px 22px rgba(239, 68, 68, .35); */
+  transition: transform .06s ease, background .15s ease;
+}
+.cs-btn.danger:hover{ background: var(--danger-hover); transform: translateY(-1px); }

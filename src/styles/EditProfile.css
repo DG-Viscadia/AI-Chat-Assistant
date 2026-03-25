@@ -1,0 +1,425 @@
+/* Read-only email field: hide cursor on hover as requested */
+.ep-form .um-input.is-readonly {
+  background: transparent;
+}
+
+.um-input.is-readonly:hover {
+  cursor: not-allowed;
+}
+
+:root {
+  --brand-red: #bd302b;
+  --brand-primary: #0081C5;
+  --brand-primary-ink: #0E3A57;
+
+  --border: #e5e7eb;
+  --card-bg: #fff;
+  --ink: var(--data-ink);
+  --muted: #6b7280;
+  --tint-025: rgba(0, 129, 197, .08);
+  --tint-050: rgba(0, 129, 197, .12);
+
+  --header-h: min(9vmin, 72px);
+  --footer-h: min(7vmin, 56px);
+
+  --ctrl-h: 40px;
+
+  /* narrower page */
+  --content-max: 1080px;
+}
+
+/* lock page scroll */
+html,
+body,
+#root {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+}
+
+/* fit and center */
+.profile-shell {
+  padding: 18px 20px 12px;
+  /* Keep a small visual gap at the bottom (do NOT subtract footer again) */
+  padding-bottom: min(2.2vmin, 18px);
+  /* Fill the usable app height like UM */
+  block-size: var(--app-viewport-h);
+  min-height: 0;
+  height: auto;
+  overflow: auto;
+  /* prevent outer scroll; inner form scrolls */
+  display: flex;
+  align-items: stretch;
+  /* let child stretch to full height */
+  justify-content: center;
+  /* center horizontally */
+}
+
+/* centered, width limited card */
+.ep-card {
+  width: min(var(--content-max), 92vw);
+  margin: 0 auto;
+
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+
+  /* Make the card taller and allow its inner form to scroll */
+  display: flex;
+  flex-direction: column;
+  /* Fill available height without affecting width */
+  height: 100%;
+  max-height: 100%;
+  min-height: 520px;
+  /* sensible baseline so it doesn't collapse */
+}
+
+/* ===== Centered title with gradient lines on both sides ===== */
+.ep-title {
+  position: relative;
+  text-align: center;
+  /* center the text itself */
+  font-weight: 700;
+  color: var(--brand-red);
+  margin: 2px 0 16px;
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+
+.ep-title::before,
+.ep-title::after {
+  content: "";
+  position: relative;
+  top: -0.2em;
+  display: inline-block;
+  height: 2px;
+  width: 38%;
+  border-radius: 9999px;
+  vertical-align: middle;
+  opacity: .28;
+}
+
+.ep-title::before {
+  margin-right: 12px;
+  background: linear-gradient(to left, var(--brand-red) 0%, transparent 100%);
+}
+
+.ep-title::after {
+  margin-left: 12px;
+  background: linear-gradient(to right, var(--brand-red) 0%, transparent 100%);
+}
+
+/* ===== Top section: center avatar, chips beneath ===== */
+.ep-top {
+  display: grid;
+  justify-items: center;
+  /* center horizontally */
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ep-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.ep-facts--center {
+  justify-content: center;
+}
+
+/* chips centered */
+
+/* Avatar square + circle */
+.ep-avatar-box {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+}
+
+.ep-avatar-circle {
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+  background: #f3f4f6;
+  display: grid;
+  place-items: stretch;
+  /* ensure child fills */
+}
+
+/* Make any direct child (img or Avatar wrapper) fill the circle */
+.ep-avatar-circle>* {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+/* (keep for safety if <img> is used directly somewhere) */
+.ep-avatar-circle img,
+.ep-avatar-circle .avatar-img,
+.ep-avatar-circle .avatar-fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ep-upload-btn {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+  background: var(--brand-primary);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px #fff, 0 2px 8px rgba(0, 0, 0, .18);
+  z-index: 2;
+}
+
+.ep-upload-btn:hover {
+  filter: brightness(.98);
+}
+
+.ep-upload-btn:active {
+  transform: translateY(.5px);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* chips */
+.ep-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  background: var(--tint-025);
+  color: var(--ink);
+  border: 1px solid var(--tint-050);
+  font-size: var(--base-font);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ep-chip strong {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* form area (scrolls if needed) */
+.ep-form {
+  margin-top: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  /* Show native scrollbars as needed */
+  -ms-overflow-style: auto;
+  scrollbar-width: auto;
+}
+
+/* Optional: visible, slim scrollbar styling for WebKit browsers */
+.ep-form::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.ep-form::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+
+.ep-form::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 8px;
+}
+
+.ep-form::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.ep-label {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 4px;
+  font-size: var(--base-font);
+}
+
+.ep-row {
+  margin-bottom: 8px;
+}
+
+.ep-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ep-col {
+  min-width: 0;
+}
+
+/* inputs compact (same height as UM) */
+.ep-form .um-input {
+  background: #f6f7f9;
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+  height: var(--ctrl-h);
+  padding: 6px 10px;
+  line-height: 1.15;
+}
+
+.ep-form .um-input:focus {
+  border-bottom-color: var(--brand-primary);
+  box-shadow: inset 0 -2px 0 var(--brand-primary), 0 0 0 2px rgba(0, 129, 197, .08);
+  background: #f6f7f9;
+}
+
+/* Email control with check icon */
+.ep-control {
+  position: relative;
+}
+
+.ep-control--withcheck .um-input {
+  padding-right: 36px;
+}
+
+.ep-ok {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-54%);
+  color: #10b981;
+  font-weight: 800;
+}
+
+/* actions */
+.ep-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  padding-bottom: 6px;
+  flex: 0 0 auto;
+}
+
+.ep-btn {
+  height: 36px;
+  width: 8rem;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--brand-primary-ink);
+  cursor: pointer;
+  font-size: var(--base-font);
+}
+
+.ep-btn--primary {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+}
+
+.ep-btn--primary:hover {
+  filter: brightness(.98);
+}
+
+.ep-btn--primary:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.ep-btn--ghost {
+  background: #fff;
+}
+
+/* Country dropdown head = same height as other inputs */
+.ep-form .um-advselect__head {
+  height: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  line-height: calc(var(--ctrl-h) - 2px);
+  padding: 6px 12px;
+}
+
+.ep-form .um-advselect__head svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* responsive */
+@media (max-width: 860px) {
+  .ep-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ep-card {
+    width: min(96vw, var(--content-max));
+  }
+}
+
+/* ===== Confirmation modal buttons (match Edit Profile main buttons) ===== */
+.modal-card .btn-primary,
+.modal-card .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  text-align: center;
+  font-size: var(--base-font);
+}
+
+.modal-card .btn-primary {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+}
+
+.modal-card .btn-primary:hover {
+  filter: brightness(.98);
+}
+
+.modal-card .btn-primary:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.modal-card .btn-secondary {
+  background: #fff;
+  color: var(--brand-primary-ink);
+}

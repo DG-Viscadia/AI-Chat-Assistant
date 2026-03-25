@@ -1,0 +1,68 @@
+/* Generic page transition utilities (reused across pages)
+   Matches Knowledge Hub's subtle translate + fade timing. */
+
+.page-fx-enter {
+  animation: pageFadeIn 260ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.page-fx-exit {
+  animation: pageFadeOut 200ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: saturate(.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: saturate(1);
+  }
+}
+
+@keyframes pageFadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .page-fx-enter,
+  .page-fx-exit {
+    animation: none !important;
+  }
+}
+
+/* Status message pulse */
+.um-status-msg {
+  animation: statusPulse 1.8s infinite ease-in-out;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--accent-orange);
+}
+
+@keyframes statusPulse {
+
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.005);
+  }
+}

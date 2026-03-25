@@ -1,0 +1,700 @@
+/* ============================================================
+   ExpandableTable.css — COMPLETE FILE (content-hugging asset cols)
+   ============================================================ */
+
+:root {
+  --xt-border: var(--ut-border, #e5e7eb);
+  --xt-head-bg: var(--ut-head-bg, #e7ecf3);
+  --xt-head-ink: var(--ut-head-ink, #3d4757);
+  --xt-body-ink: var(--ut-body-ink, #6C757D);
+  --xt-accent: var(--brand-primary, #0081C5);
+  --xt-accent-hover: #006AA0;
+  --xt-caret-active: #004d80;
+  /* match UserTable active caret color */
+
+  --xt-row-h: 56px;
+  --xt-head-h: 52px;
+  --xt-radius: 12px;
+  --xt-base-font: var(--base-font, clamp(12px, 1.65vmin, 15px));
+  --xt-avatar: 28px;
+  /* keep in sync with Avatar size */
+  --xt-indent: 54px;
+  --xt-actions-w: 112px;
+  --xt-sbw: 0px;
+  --xt-cell-pad-x: 10px;
+  --xt-exp-ms: 220ms;
+
+  /* Header left spacer = chevron(26) + gap(8) + avatar + gap(10) */
+  --xt-name-left-inset: calc(26px + 8px + var(--xt-avatar) + 10px);
+
+  --am-enhertu-color: #ee7623;
+  --am-datroway-color: #005baa;
+  --am-idxd-color: #01ce5d;
+
+  --am-gap: 12px;
+  --am-head-bg: #f3f7ff;
+  --am-col-min: 280px;
+  --am-col-vw: 15vw;
+  --am-col-max: 460px;
+}
+
+/* ===== Shell (legacy) - retained for completeness ===== */
+.xt-wrap {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-width: 0;
+  font-size: var(--xt-base-font);
+  border: 1px solid var(--xt-border);
+  border-radius: var(--xt-radius);
+  background: #fff;
+  overflow: hidden;
+}
+
+.xt-wrap:not(.xt-ready) .xt-table {
+  visibility: hidden;
+}
+
+.xt-wrap.xt-ready .xt-table {
+  visibility: visible;
+}
+
+/* Name cell (legacy) */
+.xt-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.xt-avatar {
+  width: var(--xt-avatar);
+  height: var(--xt-avatar);
+  border-radius: 9999px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.xt-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-right: 8px;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  border-radius: 6px;
+  cursor: pointer;
+  vertical-align: bottom;
+}
+
+.xt-text {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--ut-body-ink);
+}
+
+/* Cycle name is plain text; row handles click expand/collapse */
+
+/* Models pill */
+.xt-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 129, 197, .35);
+  background: rgba(0, 129, 197, .06);
+  color: #0b67c2;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Expanded panel */
+.xt-exp-inner {
+  padding: 14px 14px 14px 24px;
+}
+
+.am-hscroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  background: transparent;
+  border: 0;
+}
+
+.am-hscroll::-webkit-scrollbar {
+  height: 10px;
+}
+
+.am-hscroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, .2);
+  border-radius: 6px;
+}
+
+.am-grid.am-grid--scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--am-gap);
+  align-items: flex-start;
+  width: max-content;
+}
+
+.am-col {
+  flex: 0 0 var(--am-col-vw);
+  background: #fff;
+  border: 1px solid rgba(0, 129, 197, .18);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.am-head {
+  font-weight: 800;
+  letter-spacing: .2px;
+  padding: 10px 12px;
+  text-align: center;
+  border-bottom: 1px solid var(--xt-border);
+  background: var(--am-head-bg);
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.am-head--enhertu {
+  color: var(--am-enhertu-color);
+}
+
+.am-head--datroway {
+  color: var(--am-datroway-color);
+}
+
+.am-head--idxd {
+  color: var(--am-idxd-color);
+}
+
+.am-head--other {
+  color: #6b7280;
+}
+
+.am-body {
+  padding: 12px 12px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.am-pill {
+  display: block;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid var(--xt-border);
+  border-radius: 8px;
+  color: var(--xt-body-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.am-summary {
+  margin-top: 10px;
+  font-weight: 600;
+  color: #374151;
+  text-align: left;
+}
+
+/* Expand animation wrapper */
+.xt-detail-anim {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity var(--xt-exp-ms) ease, transform var(--xt-exp-ms) ease;
+}
+
+.xt-detail-anim.is-open {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Actions width helper */
+.utw-actions {
+  width: var(--ut-actions-w, 112px);
+}
+
+/* ============================================================
+   AG GRID header layout (scoped; no global overrides)
+   ============================================================ */
+
+/* Submission Tracking SUB TABLE (detail grid): square corners and transparent headers only for detail grid */
+.ut-ag-detail {
+  /* Remove rounded corners in the sub table */
+  --ag-border-radius: 0px;
+  /* Make sub table header background transparent */
+  --ag-header-background-color: transparent;
+}
+
+.ut-ag-detail,
+.ut-ag-detail .ag-root-wrapper,
+.ut-ag-detail .ag-root,
+.ut-ag-detail .ag-header,
+.ut-ag-detail .ag-body,
+.ut-ag-detail .ag-center-cols-viewport {
+  border-radius: 0 !important;
+}
+
+.ut-ag-detail .ag-header-viewport,
+.ut-ag-detail .ag-header-container,
+.ut-ag-detail .ag-header-row {
+  background: transparent !important;
+}
+
+/* Add a subtle bottom border under the child header (cover pinned + center sections) */
+.ut-ag-detail .ag-header-viewport,
+.ut-ag-detail .ag-pinned-left-header,
+.ut-ag-detail .ag-pinned-right-header {
+  border-bottom: 1px solid var(--xt-border, #e5e7eb);
+  box-sizing: border-box;
+}
+
+/* Remove bottom border on expanded master rows so detail feels merged */
+.xt-ag .ag-center-cols-container .ag-row.ag-row-master.ag-row-group-expanded {
+  border-bottom-color: transparent !important;
+  border-bottom-width: 0 !important;
+  border-bottom-style: none !important;
+  box-shadow: none !important;
+}
+
+/* Let header fill cell, left-aligned */
+.ut-ag-wrap .ag-header-cell .ag-header-cell-comp-wrapper {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+}
+
+/* Custom header: label left, controls right (filter + carets) */
+.xt-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.xt-hleft {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.xt-hlabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  color: var(--xt-head-ink);
+  font-size: var(--base-font);
+  font-size: var(--ut-head-font-size, var(--xt-base-font));
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xt-hright {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Centered header variant (used by Actions column): center the label and hide the right-side controls */
+.ut-ag-wrap .ag-header-cell.ut-center .xt-hdr {
+  justify-content: center;
+}
+
+.ut-ag-wrap .ag-header-cell.ut-center .xt-hlabel {
+  flex: 0 0 auto;
+  text-align: center;
+}
+
+.ut-ag-wrap .ag-header-cell.ut-center .xt-hright {
+  display: none;
+}
+
+/* Center body cells when ut-center is present (AG Grid wraps content in .ag-cell-wrapper) */
+.ut-ag-wrap .ag-cell.ut-center .ag-cell-wrapper {
+  justify-content: center;
+}
+
+/* Actions column: remove asymmetric padding and ensure inner wrapper spans full width so icons can truly center */
+.ut-ag-wrap .ag-center-cols-container .ag-cell.ut-actions {
+  padding: 0 10px !important;
+}
+
+.ut-actions .ut-actions-inner {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Remove right padding from last column in child(detail) grid
+.ut-ag-detail .ag-header-cell.xt-lastcol{ padding-right: 0 !important; --ag-header-cell-horizontal-padding: 0px; }
+.ut-ag-detail .ag-center-cols-container .ag-cell.xt-lastcol{ padding-right: 0 !important; --ag-cell-horizontal-padding: 0px; } */
+
+/* Spacer used by Username header to align with chevron + avatar in body
+   Width is provided via JS as "var(--xt-name-left-inset)" so it adapts with avatar size */
+.xt-hspacer {
+  flex: 0 0 auto;
+  height: 1px;
+}
+
+/* Hide AG resize handle line */
+.ut-ag-wrap .ag-header-cell-resize {
+  width: 0;
+  background: transparent;
+}
+
+.ag-header-cell-resize::after {
+  background-color: rgb(160, 167, 179)
+}
+
+/* ===== Filter button (match UserTable.css opacity behavior) ===== */
+.xt-hbtn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--xt-body-ink);
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .08s ease, opacity .15s ease;
+  opacity: .2;
+}
+
+.xt-hbtn:hover {
+  background: transparent;
+  color: var(--xt-accent);
+  opacity: .9;
+}
+
+.xt-hbtn:active {
+  transform: scale(.96);
+}
+
+.xt-hbtn:focus-visible {
+  outline: 2px solid #cfe6ff;
+  outline-offset: 1px;
+}
+
+/* Active filter state: darker shade to indicate active column filter */
+.xt-hbtn.is-active {
+  background: transparent;
+  color: var(--xt-accent);
+  opacity: .95;
+}
+
+/* Reset icon variant: slightly darker by default for visibility */
+.xt-hbtn--reset {
+  opacity: .55;
+  color: #4a5a70;
+}
+
+.xt-hbtn--reset:hover {
+  background: #eef3fb;
+  color: var(--xt-accent);
+  opacity: .9;
+}
+
+/* Active state mirrors hover to indicate filters are applied */
+.xt-hbtn--reset.is-active {
+  background: #eef3fb;
+  color: var(--xt-accent);
+  opacity: .95;
+}
+
+/* Reset button uses the default native title tooltip (no custom pseudo-element) */
+
+/* Ensure header tooltips aren't clipped while preserving horizontal scroll sync.
+   Keep the HEADER VIEWPORT clipping on the X axis (AG Grid uses this to move header with body),
+   but allow Y overflow for any focus outlines or native title bubbles. */
+.xt-ag .ag-header-viewport {
+  overflow-x: hidden !important;
+  overflow-y: visible !important;
+}
+
+.xt-ag .ag-header-container,
+.xt-ag .ag-header-row,
+.xt-ag .ag-header-cell {
+  overflow: visible !important;
+}
+
+/* But keep DETAIL grid headers using AG Grid's default clipping so their headers track the body scroll */
+.xt-ag .ut-ag-detail .ag-header-viewport,
+.xt-ag .ut-ag-detail .ag-header-container,
+.xt-ag .ut-ag-detail .ag-header-row,
+.xt-ag .ut-ag-detail .ag-header-cell {
+  overflow: hidden !important;
+}
+
+/* No z-index tweak needed since we're using the native title tooltip */
+
+/* ===== Carets stack in header (mirrors UserTable formatting) ===== */
+.xt-hdr .xt-sort {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 16px;
+  position: static;
+  transform: none;
+}
+
+.xt-caret-btn {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.xt-caret {
+  width: 0;
+  height: 0;
+  opacity: .35;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  transition: opacity .12s ease, border-top-color .12s ease, border-bottom-color .12s ease;
+}
+
+.xt-caret.up {
+  border-bottom: 6px solid var(--xt-accent);
+}
+
+.xt-caret.down {
+  border-top: 6px solid var(--xt-accent);
+}
+
+/* Active sort state: highlight selected arrow, faint 'other' arrow */
+.ut-ag-wrap .ag-header-cell .xt-sort.is-active .xt-caret.on.up {
+  border-bottom-color: var(--xt-caret-active);
+  opacity: 1;
+}
+
+.ut-ag-wrap .ag-header-cell .xt-sort.is-active .xt-caret.on.down {
+  border-top-color: var(--xt-caret-active);
+  opacity: 1;
+}
+
+.ut-ag-wrap .ag-header-cell .xt-sort.is-active .xt-caret:not(.on) {
+  border-top-color: var(--xt-caret-active);
+  border-bottom-color: var(--xt-caret-active);
+  opacity: .22;
+}
+
+/* Hover feedback (show active color even if not sorted) */
+.xt-sort .xt-caret-btn:hover .xt-caret.up {
+  border-bottom-color: var(--xt-caret-active);
+  opacity: 1;
+}
+
+.xt-sort .xt-caret-btn:hover .xt-caret.down {
+  border-top-color: var(--xt-caret-active);
+  opacity: 1;
+}
+
+
+/* ===== Chevron rotation for expand/collapse ===== */
+.xt-toggle .xt-chevron {
+  transform: rotate(0deg);
+  transition: transform var(--xt-exp-ms) cubic-bezier(.2, .8, .2, 1);
+}
+
+.xt-toggle[aria-expanded="true"] .xt-chevron {
+  transform: rotate(90deg);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+
+  .xt-toggle .xt-chevron,
+  .xt-detail-anim,
+  .xt-hbtn {
+    transition: none;
+  }
+}
+
+/* Mobile niceties (legacy) */
+@media (max-width: 760px) {
+  .am-col {
+    max-width: 100%;
+  }
+}
+
+/* Show column resize bars (handles) */
+.ut-ag-wrap .ag-header-cell-resize {
+  /* Increase hit area for easier column resizing */
+  width: 12px !important;
+  background: transparent;
+  cursor: col-resize;
+  opacity: 1;
+}
+
+/* Hide the resize handle for the last header cell (no resize on final column) */
+.ut-ag-wrap .ag-header-row .ag-header-cell:last-child .ag-header-cell-resize {
+  width: 0 !important;
+  display: none !important;
+}
+
+/* Show horizontal scrollbar inside detail grids when content overflows */
+/* (Previously hidden to enforce a single master scrollbar) */
+/* Now allow native behavior so a scrollbar appears whenever necessary. */
+/* If you want to revert to a single scrollbar, reintroduce the rules below: */
+/* .ut-ag-detail .ag-body-horizontal-scroll { display: none !important; } */
+/* .ut-ag-detail .ag-center-cols-viewport { overflow-x: hidden !important; } */
+
+/* ============================================================
+   Override AG Grid auto-height min-height on center container
+   (prevents unwanted 150px minimum height in detail/master rows)
+   ============================================================ */
+/* Scope to our wrappers to avoid global side-effects */
+.ag-theme-alpine .ag-layout-auto-height .ag-center-cols-viewport,
+.ag-theme-alpine .ag-layout-auto-height .ag-center-cols-container,
+.ag-theme-alpine .ag-layout-print .ag-center-cols-viewport,
+.ag-theme-alpine .ag-layout-print .ag-center-cols-container,
+.ag-theme-alpine-dark .ag-layout-auto-height .ag-center-cols-viewport,
+.ag-theme-alpine-dark .ag-layout-auto-height .ag-center-cols-container,
+.ag-theme-alpine-dark .ag-layout-print .ag-center-cols-viewport,
+.ag-theme-alpine-dark .ag-layout-print .ag-center-cols-container,
+.ag-theme-alpine-auto-dark .ag-layout-auto-height .ag-center-cols-viewport,
+.ag-theme-alpine-auto-dark .ag-layout-auto-height .ag-center-cols-container,
+.ag-theme-alpine-auto-dark .ag-layout-print .ag-center-cols-viewport,
+.ag-theme-alpine-auto-dark .ag-layout-print .ag-center-cols-container {
+  min-height: 50px !important;
+}
+
+/* ============================================================
+   In-table top bar + pill button
+   ============================================================ */
+.ut-ag-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 10px 6px 10px;
+  background: #fff;
+  border-bottom: 1px solid var(--xt-border);
+}
+
+.ut-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 129, 197, .35);
+  background: rgba(0, 129, 197, .08);
+  color: #0b67c2;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s ease, transform .08s ease, color .15s ease, border-color .15s ease;
+}
+
+.ut-pill-btn:hover {
+  background: rgba(0, 129, 197, .12);
+  border-color: rgba(0, 129, 197, .5);
+  color: #045a9c;
+}
+
+.ut-pill-btn:active {
+  transform: translateY(.5px) scale(.98);
+}
+
+.ut-pill-btn:focus-visible {
+  outline: 2px solid #cfe6ff;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   Detail grid filter popup: ensure Reset/Apply footer is visible
+   and raise z-index so it appears above nested contexts
+   ============================================================ */
+.ut-ag-detail .ag-filter-apply-panel {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.ut-ag-detail .ag-popup {
+  overflow: visible !important;
+}
+
+.xt-ag .ag-popup,
+.xt-ag .ag-menu {
+  z-index: 9999 !important;
+}
+
+/* ============================================================
+  Detail grid filter popup: ensure Reset/Apply footer is visible
+  ============================================================ */
+/* Some environments/theme overrides hide the filter footer; force it visible for detail grids */
+.ut-ag-detail .ag-filter-apply-panel {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+/* Prevent filter popup clipping inside the detail grid container */
+.ut-ag-detail .ag-popup {
+  overflow: visible !important;
+}
+
+/* Text colors for Business Function column */
+.ut-txt {
+  font-weight: 500;
+}
+
+.ut-txt-blue {
+  color: #0b67c2;
+}
+
+.ut-txt-green {
+  color: #059669;
+}
+
+.ut-txt-gray {
+  color: #6b7280;
+}
+
+.ut-txt-brand {
+  color: #aa00ff;
+}
+
+/* Purple for Executive function */

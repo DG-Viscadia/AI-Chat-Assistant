@@ -1,0 +1,2159 @@
+/* KnowledgeHubDetailed.css */
+:root {
+  --kh-line-color: #9ca3af;
+  --khd-card-radius: 12px;
+  --khd-gap: 12px;
+  /* Standardized field width for selects/inputs in comparator */
+  --khd-field-w: 200px;
+  /* Minimum width for the right-side comparator / summary panel (keeps readable layout) */
+  --khd-right-min-w: 600px;
+  /* Minimum width for the left cards column (default and during resize) */
+  --khd-left-min-w: 420px;
+  /* Equal inner-edge padding so the divider sits visually centered between columns */
+  --khd-inner-pad: 14px;
+  /* Extra right padding INSIDE cards when a vertical scrollbar is present */
+  --khd-card-pr-extra: 8px;
+  /* Preferred width for the Timeline column on wide screens (slimmer)
+    Further reduced to prevent overlap at 100–110% zoom. */
+  --khd-tl-w: clamp(200px, 18vw, 260px);
+  /* Rail and dot geometry (keep the dot perfectly centered on the rail) */
+  --khd-rail-from-list-left: 16px;
+  /* x-position of vertical rail within .khd-list */
+  --khd-list-pad-left: 36px;
+  /* left padding on .khd-list */
+  --khd-rail-from-card-left: calc(var(--khd-rail-from-list-left) - var(--khd-list-pad-left));
+  /* typically -20px */
+  --khd-dot-size: 18px;
+  /* inner circle diameter */
+  --khd-dot-border: 2px;
+  /* ring thickness */
+  --khd-dot-outer: calc(var(--khd-dot-size) + 2 * var(--khd-dot-border));
+  /* full outer diameter (22px) */
+  /* Fine-tune to counter subpixel rounding/optical shift (positive moves right) */
+  --khd-dot-nudge-x: 0px;
+  /* Generic spacing token used for subtle right-edge breathing room */
+  --divider-gap: 10px;
+  /* Invisible interactive width for the draggable mid divider (visual line stays 1px centered) */
+  --khd-divider-hit-w: 14px;
+  /* Sticky Comparison Summary title height used to offset sticky table header */
+  --khd-summary-title-h: 36px;
+}
+
+/* Ensure the Detailed page container establishes a positioning context
+  so absolutely-positioned overlays/backdrops align correctly */
+.khd-page {
+  position: relative;
+}
+
+.khd-right {
+  position: relative;
+  margin-left: var(--right-pad-l);
+  margin-right: var(--right-pad-r);
+  /* align with UM right pane sizing to avoid horizontal overflow */
+  display: flex;
+  flex-direction: column;
+  /* Fill the available vertical space so inner columns can scroll on first paint */
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  /* Parent handles horizontal scroll for both toolbar and grid; inner panels manage vertical scroll */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  /* Match UM: don't reserve extra right gutter here; let inner scrollers manage it */
+  scrollbar-gutter: auto;
+}
+
+.khd-toolbar {
+  /* Mirror the main grid columns so left group aligns above cards col */
+  display: grid;
+  grid-template-columns: 2fr 4fr;
+  /* left: cards column | right: comparator column */
+  align-items: center;
+  margin: var(--toolbar-gap) 0;
+  gap: 16px;
+  /* match .khd-grid gap so left Status aligns with card edge */
+  white-space: nowrap;
+  /* prefer single line */
+}
+
+.khd-toolbar__left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: flex-start;
+  padding-right: 10px;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+}
+
+/* Shift the rightmost control (Status dropdown) left by giving it an internal right margin
+  so its right edge visually aligns with card borders (which sit left of the scrollbar). */
+.khd-toolbar__left>*:last-child {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+.khd-toolbar .kh-section {
+  margin: 0;
+}
+
+.khd-toolbar .um-field {
+  margin: 0;
+}
+
+.khd-toolbar__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px !important;
+  flex-wrap: wrap;
+  /* allow components to wrap if width is constrained */
+  margin-left: 0;
+  padding-right: 10px;
+  /* grid handles placement */
+}
+
+.khd-toolbar .khd-tl-inline {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  justify-content: center;
+}
+
+.khd-toolbar .khd-tl-title {
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  line-height: 36px;
+  font-size: var(--base-font);
+  font-weight: 500;
+}
+
+/* (moved khd-field__label rules to consolidated section below) */
+.khd-toolbar .khd-inline {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.khd-toolbar .khd-tl-title {
+  border-left: none;
+  padding-left: 0;
+  padding-right: 2px;
+}
+
+/* remove left border for toolbar title */
+.khd-toolbar .popup-menu,
+.khd-toolbar .um-advselect__menu {
+  z-index: 10000;
+}
+
+/* Distinct properties per Timeline dropdown */
+/* Allow Year/Type groups to shrink/wrap instead of forcing overflow */
+.khd-toolbar .khd-tl-year {
+  flex: 0 1 auto;
+}
+
+.khd-toolbar .khd-tl-type {
+  flex: 0 1 auto;
+}
+
+/* Make Year/Type controls size automatically to their content */
+.khd-toolbar .khd-tl-year .um-advselect__head,
+.khd-toolbar .khd-tl-type .um-advselect__head {
+  /* Use the same fixed width for both Type and Year to keep pills equal */
+  width: var(--khd-tl-head-w, 132px);
+  min-width: var(--khd-tl-head-w, 132px);
+  max-width: var(--khd-tl-head-w, 132px);
+  height: 36px;
+  /* match Status dropdown height */
+  min-height: 36px;
+}
+
+/* Ensure the view toggle matches the control heights for perfect vertical alignment */
+.khd-toolbar .segpill {
+  height: 36px;
+}
+
+.khd-toolbar .segpill__tab {
+  height: 36px;
+}
+
+/* Optional responsive behavior: keep automatic sizing at narrower widths */
+@media (max-width: 1280px) {
+
+  .khd-toolbar .khd-tl-year .um-advselect__head,
+  .khd-toolbar .khd-tl-type .um-advselect__head {
+    width: var(--khd-tl-head-w, 132px);
+    min-width: var(--khd-tl-head-w, 132px);
+    max-width: var(--khd-tl-head-w, 132px);
+    height: 36px;
+    /* keep consistent height at narrower widths */
+    min-height: 36px;
+  }
+}
+
+.khd-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--badge-h);
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--brand-primary);
+  background: #fff;
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.khd-toggle:hover {
+  background: #eef3fb;
+}
+
+/* Main grid inside the right panel: cards | divider | comparator */
+.khd-grid {
+  display: grid;
+  /* columns now injected inline for dynamic widths */
+  gap: 16px;
+  min-height: 0;
+  /* Ensure the grid takes available height without forcing parent overflow */
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  /* Let parent manage horizontal scroll; columns inside handle vertical scroll */
+  overflow: visible;
+}
+
+.khd-grid.is-fullscreen {
+  background: #f8f9fa;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.khd-fullscreen-btn,
+.khd-fullscreen-exit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0;
+}
+
+.khd-fullscreen-btn:hover,
+.khd-fullscreen-exit:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.khd-fullscreen-btn:focus-visible,
+.khd-fullscreen-exit:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.khd-fullscreen-exit {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 100000;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* Vertical divider between cards and right panel; equidistant spacing is provided by grid gap on both sides */
+.khd-mid-divider {
+  /* Provide a wider hit area for hover/drag while keeping visual line centered */
+  width: var(--khd-divider-hit-w);
+  margin-left: calc(-1 * var(--khd-divider-hit-w) / 2);
+  margin-right: calc(-1 * var(--khd-divider-hit-w) / 2);
+  background: transparent;
+  position: relative;
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+}
+
+.khd-mid-divider::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 1px;
+  margin: auto;
+  background: #d4d3d3;
+}
+
+.khd-mid-divider:focus {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.khd-mid-divider:hover::before {
+  background: #6b7280;
+}
+
+/* Each side manages its own vertical scroll in Detailed view */
+.khd-cards-col {
+  min-width: 0;
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  /* When scrollbar is hidden, remove extra end padding */
+  padding-right: 0;
+  /* Let browser decide gutter; no reservation when hidden */
+  scrollbar-gutter: auto;
+}
+
+/* When a vertical scrollbar is present, opt back into reserved gutter and inner padding */
+/* Visible scrollbar: add 12px right padding as requested */
+.khd-cards-col.has-scroll {
+  /* padding-right: 12px; */
+  scrollbar-gutter: stable;
+}
+
+.khd-rightpanel {
+  min-width: var(--khd-right-min-w);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px 14px 14px 14px;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, .08);
+  padding: 0px 14px 14px 14px;
+  /* Allow dropdown menus to extend beyond the panel horizontally without clipping */
+  overflow-y: auto;
+  overflow-x: visible;
+  min-height: 0;
+  /* Reserve scrollbar space on the right so divider alignment doesn't shift */
+  scrollbar-gutter: auto;
+  margin-bottom: 5px;
+}
+
+/* Remove default section/field margins inside comparator panel to tighten spacing */
+.khd-rightpanel .kh-section {
+  margin: 0;
+}
+
+.khd-rightpanel .um-field {
+  margin: 0;
+}
+
+.khd-rightpanel.has-scroll {
+  padding: 0px 7px 14px 14px;
+}
+
+/* ================================================ */
+/* Detailed View: overlay the left pane when expanded */
+/* ================================================ */
+/* When NOT collapsed on Detailed page, keep the underlying grid the same
+  as collapsed (narrow left rail) and float the left filter pane above it. */
+.khd-page:not(.is-collapsed) {
+  --left-pct: 40px;
+}
+
+.khd-page:not(.is-collapsed) .kh-left {
+  position: absolute;
+  /* Raise above right content but below portal menus (z ~10000) */
+  z-index: 200;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /* relative to .um-shell */
+  /* Match Timeline's left column width (~20% of content area), with sane min/max */
+  width: clamp(280px, 20%, 360px);
+  /* Overlay look: no shadows, only a subtle right border */
+  box-shadow: none;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  overflow: auto;
+  /* Remove all internal left spacing when expanded */
+  box-sizing: border-box;
+  /* Keep no left padding, but add a little breathing room on the right edge */
+  padding: 0 var(--divider-gap) 0 0 !important;
+  margin: 0 !important;
+}
+
+/* Also strip left indentation from common inner blocks in expanded mode */
+.khd-page:not(.is-collapsed) .kh-left>* {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+.khd-page:not(.is-collapsed) .kh-left .um-left__hdr,
+.khd-page:not(.is-collapsed) .kh-left .um-field,
+.khd-page:not(.is-collapsed) .kh-left .um-cta-row,
+.khd-page:not(.is-collapsed) .kh-left .kh-section {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Right side uses margins in both states; rule above makes it consistent, so no special-case needed here */
+
+/* Keep comparator visible in both states and suppress the old tip column */
+.khd-tip-col {
+  display: none;
+}
+
+/* Right panel subtle transitions retained */
+.khd-rightpanel {
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+/* Vertically stacked list with a single continuous rail clipped to first/last dots */
+.khd-list {
+  position: relative;
+  padding-left: 36px;
+  padding-right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--khd-gap);
+}
+
+.khd-list::before {
+  content: "";
+  position: absolute;
+  left: var(--khd-rail-from-list-left);
+  top: 25px;
+  bottom: 25px;
+  border-left: 2px dashed var(--kh-line-color);
+}
+
+/* Remove global bottom mask; we'll clip precisely at the last dot instead */
+
+/* Card with 3 internal columns */
+.khd-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.2fr 12px 1.4fr;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--khd-card-radius);
+  padding: 14px;
+  cursor: pointer;
+  /* Fixed height for uniform card sizes */
+  height: 160px;
+  min-height: 160px;
+  max-height: 180px;
+}
+
+.khd-card.is-expanded {
+  height: auto;
+  max-height: none;
+}
+
+.khd-card.locked {
+  border-color: #22c55e;
+}
+
+.khd-card.interimBI {
+  border-color: #ee7623;
+}
+
+.khd-card.interim {
+  border-color: #6b7280;
+}
+
+/* Remove per-card connectors; continuous rail handles the connection */
+.khd-card::after {
+  display: none;
+}
+
+.khd-card::before {
+  display: none;
+}
+
+/* Draw connector from previous card into the top of this card up to the dot center; hidden on first */
+.khd-card::before {
+  content: "";
+  position: absolute;
+  left: var(--khd-rail-from-card-left);
+  top: calc(-1 * var(--khd-gap));
+  height: calc(var(--khd-gap) + 25px);
+  border-left: 2px dashed var(--kh-line-color);
+}
+
+.khd-card:first-child::before {
+  display: none;
+}
+
+/* Precisely clip the rail just below the last dot (keep line up to the dot) */
+.khd-card:last-child::after {
+  content: "";
+  position: absolute;
+  /* Rail sits at -20px relative to card; cover a bit wider for anti-aliasing */
+  left: calc(var(--khd-rail-from-card-left) - 20px);
+  width: 64px;
+  /* extra wide to ensure full coverage of the rail area */
+  /* Dot center is ~25px from top; start masking slightly below so dot remains visible */
+  top: 26px;
+  /* Extend mask beyond the card so tail below the card is also hidden */
+  height: 4000px;
+  /* very tall to cover any tail regardless of scrollable space */
+  background: #f8f9fa;
+  /* match column background */
+  z-index: 4;
+  /* ensure above rail/dots */
+  pointer-events: none;
+}
+
+/* When vertical scrollbar is visible on the column, provide inner breathing room */
+.khd-cards-col.has-scroll .khd-list {
+  padding-right: 12px;
+}
+
+/* When the left column shows a scrollbar, add a bit more right padding inside each card
+   to keep content from hugging the scrollbar visually. Placed AFTER base .khd-card so it wins. */
+.khd-cards-col.has-scroll .khd-card {
+  padding-right: calc(14px + var(--khd-card-pr-extra));
+}
+
+/* Card column styles - make content scrollable within fixed-height cards */
+.khd-col--meta,
+.khd-col--notes {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+}
+
+.khd-col--meta::-webkit-scrollbar,
+.khd-col--notes::-webkit-scrollbar {
+  width: 6px;
+}
+
+.khd-col--meta::-webkit-scrollbar-track,
+.khd-col--notes::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.khd-col--meta::-webkit-scrollbar-thumb,
+.khd-col--notes::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+.khd-col--meta::-webkit-scrollbar-thumb:hover,
+.khd-col--notes::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Divider column - full height */
+.khd-col--divider {
+  border-left: 2px solid #dfe3e8;
+  border-right: none;
+  margin: 0;
+  align-self: stretch;
+}
+
+/* Radio-like dot: ring color = status, inner fill = selection type (blue selected | green comparator) */
+.khd-dot {
+  position: absolute;
+  left: var(--khd-rail-from-card-left);
+  top: 16px;
+  transform: translateX(-50%);
+  margin-left: var(--khd-dot-nudge-x);
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  appearance: none;
+  background: #fff;
+  color: inherit;
+  border: 2px solid var(--khd-dot-ring, #9ca3af);
+  z-index: 2;
+  /* Center the inner dot perfectly both axes regardless of state */
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+}
+
+.khd-dot::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: transparent;
+  transition: background-color .15s ease;
+  /* Static inside grid; place-items centers it perfectly */
+  position: static;
+  transform: none;
+  top: auto;
+  left: auto;
+}
+
+/* Status-driven ring color */
+.khd-card.locked {
+  --khd-dot-ring: #22c55e;
+}
+
+.khd-card.interimBI {
+  --khd-dot-ring: #ee7623;
+}
+
+.khd-card.interim {
+  --khd-dot-ring: #ee7623;
+}
+
+/* When active, fill the entire radio with the ring/border color */
+.khd-card.is-selected .khd-dot,
+.khd-card.is-comparator .khd-dot {
+  background: var(--khd-dot-ring, #9ca3af);
+  border-color: var(--khd-dot-ring, #9ca3af);
+}
+
+/* Suppress inner dot when fully filled */
+.khd-card.is-selected .khd-dot::after,
+.khd-card.is-comparator .khd-dot::after {
+  background: transparent;
+}
+
+/* Focus outline for accessibility */
+.khd-dot:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* Block toolbar shown shown when a third selection is attempted */
+.khd-card-tip {
+  position: absolute;
+  /* Center within the parent card without using transform */
+  inset: 0;
+  /* set top/right/bottom/left to 0 */
+  margin: auto;
+  /* auto margins center the box when size is shrink-to-fit */
+  width: 50%;
+  /* shrink-to-fit width */
+  height: 80%;
+  /* shrink-to-fit height */
+  background: #fff;
+  color: red;
+  border: 1px solid red;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 12px;
+  z-index: 99999;
+  /* Combined fade-in + gentle shake */
+  animation: khdTipEntranceShake .6s cubic-bezier(.36, .07, .19, .97);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Entrance + shake sequence; horizontal shake after settling */
+@keyframes khdTipEntranceShake {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) translateX(0);
+  }
+
+  25% {
+    opacity: 1;
+    transform: translateY(0) translateX(0);
+  }
+
+  40% {
+    transform: translateY(0) translateX(-4px);
+  }
+
+  55% {
+    transform: translateY(0) translateX(4px);
+  }
+
+  70% {
+    transform: translateY(0) translateX(-3px);
+  }
+
+  85% {
+    transform: translateY(0) translateX(3px);
+  }
+
+  100% {
+    transform: translateY(0) translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .khd-card-tip {
+    animation: none;
+  }
+}
+
+.khd-col--divider {
+  border-left: 2px solid #dfe3e8;
+  border-right: none;
+  /* Reduce the visible height and center it vertically */
+  margin: 0;
+  align-self: center;
+  height: calc(100% - 12px);
+}
+
+.khd-title {
+  margin: 0 0 4px;
+  font-weight: 700;
+  color: var(--ut-body-ink);
+  font-size: var(--base-font);
+}
+
+.khd-meta-row {
+  display: flex;
+  gap: 6px;
+  color: #374151;
+  font-size: var(--base-font);
+  line-height: 1.45;
+}
+
+.khd-meta-row .k {
+  color: #6b7280;
+}
+
+.khd-notes-h {
+  font-weight: 700;
+  color: var(--ut-body-ink);
+  margin-bottom: 6px;
+  font-size: var(--base-font);
+}
+
+.khd-notes-expand {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  /* border: 1px solid #e5e7eb; */
+  padding: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: #6b7280;
+  cursor: pointer;
+  /* box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); */
+  z-index: 5;
+}
+
+.khd-notes-expand:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.khd-notes-expand:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.khd-notes-b {
+  color: #374151;
+  font-size: var(--base-font);
+  line-height: 1.25;
+}
+
+.khd-notes-b {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.khd-notes-text {
+  display: inline;
+  min-height: 0;
+}
+
+/* Highlight values on selected/comparator cards */
+.khd-card.is-selected .khd-meta-row .v {
+  color: var(--badge-blue-bg);
+  font-weight: 600;
+}
+
+.khd-card.is-comparator .khd-meta-row .v {
+  color: var(--badge-green-bg);
+  font-weight: 600;
+}
+
+/* Also color the Forecaster Notes value inside the card */
+.khd-card.is-selected .khd-notes-b {
+  color: var(--badge-blue-bg);
+  font-weight: 600;
+}
+
+.khd-card.is-comparator .khd-notes-b {
+  color: var(--badge-green-bg);
+  font-weight: 600;
+}
+
+/* Comparator panel */
+.khd-compare-head {
+  /* Comparator + timeline grid (no empty spacer column):
+     1) Meta | 2) Divider | 3) Notes | 4) Timeline */
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.15fr)
+    /* Meta */
+    1px
+    /* Divider */
+    minmax(0, 1.25fr)
+    /* Notes */
+    var(--khd-tl-w);
+  /* Timeline (fixed-ish, narrower) */
+  grid-template-rows: auto auto auto;
+  /* Add a bit more vertical breathing room between title row and meta */
+  gap: 20px 12px;
+  margin-bottom: 10px;
+  align-items: start;
+}
+
+.khd-comp-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.khd-comp-title {
+  margin: 0;
+  font-weight: 500;
+  color: var(--ut-body-ink);
+  white-space: nowrap;
+  font-size: clamp(16px, 1.9vmin, 19px);
+  line-height: 1.2;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Top row: 3 equal slots — Title | Cycle | Scenario */
+.khd-comp-controls {
+  /* Place title + two dropdowns in one row spanning Meta + Notes columns */
+  grid-column: 1 / span 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  /* Let items wrap naturally when there isn't enough space */
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.khd-comp-controls .khd-field {
+  justify-self: start;
+}
+
+.khd-comp-controls .um-advselect__head {
+  text-align: center;
+}
+
+.khd-comp-controls .khd-field {
+  width: clamp(160px, 16vw, 220px);
+  min-width: 160px;
+  flex: 1 1 auto;
+}
+
+.khd-compare-head .kh-section {
+  margin: 0;
+}
+
+.khd-field {
+  width: var(--khd-field-w);
+  min-width: var(--khd-field-w);
+  flex: 0 0 auto;
+}
+
+.khd-comp-details {
+  display: contents;
+}
+
+/* Place meta, divider, and notes directly on the parent grid */
+.khd-comp-meta {
+  grid-column: 1;
+  grid-row: 2 / span 2;
+}
+
+.khd-comp-vdiv {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  width: 1px;
+  background: var(--border);
+  /* Reduce the divider height inside the comparator card */
+  height: calc(100% - 12px);
+  align-self: center;
+}
+
+.khd-comp-notes {
+  grid-column: 3;
+  grid-row: 2 / span 2;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+}
+
+.khd-comp-notes .khd-notes-h {
+  color: var(--badge-green-bg);
+}
+
+/* (moved consolidated .khd-field.small near base .khd-field) */
+/* Ensure Timeline dropdowns share the same dropdown box width and align label left, dropdown right */
+.khd-tl-controls .khd-field.small {
+  width: 100%;
+  min-width: 0;
+}
+
+.khd-tl-controls .khd-field.small .um-advselect__head {
+  width: 120px;
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.khd-tl-row {
+  width: 100%;
+}
+
+/* (moved khd-field__label base and small variant to consolidated section) */
+.khd-comp-name {
+  font-weight: 700;
+  color: var(--brand-primary);
+  font-size: var(--base-font);
+}
+
+.khd-comp-meta {
+  /* 4-column meta grid: labelL | valueL | labelR | valueR */
+  display: grid;
+  grid-template-columns: max-content 1fr max-content 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: 12px;
+  row-gap: 8px;
+  align-items: baseline;
+}
+
+.khd-comp-meta {
+  grid-column: 1 / span 2;
+}
+
+.khd-comp-meta .khd-comp-name {
+  grid-column: 1 / span 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+/* Turn each meta row into content-level items so label/value can align to the parent grid columns */
+.khd-comp-meta .khd-meta-row {
+  display: contents;
+}
+
+/* Row 1 Right (Status) */
+.khd-comp-meta .khd-meta-row:nth-of-type(2) .k {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.khd-comp-meta .khd-meta-row:nth-of-type(2) .v {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+/* Row 2 Left (Owner) */
+.khd-comp-meta .khd-meta-row:nth-of-type(3) .k {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.khd-comp-meta .khd-meta-row:nth-of-type(3) .v {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+/* Row 2 Right (Cycle) */
+.khd-comp-meta .khd-meta-row:nth-of-type(4) .k {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.khd-comp-meta .khd-meta-row:nth-of-type(4) .v {
+  grid-column: 4;
+  grid-row: 2;
+}
+
+/* Row 3 Left (Saved at) */
+.khd-comp-meta .khd-meta-row:nth-of-type(5) .k {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.khd-comp-meta .khd-meta-row:nth-of-type(5) .v {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+/* Ensure values are left-aligned and wrap sanely */
+.khd-comp-meta .k,
+.khd-comp-meta .v {
+  min-width: 0;
+}
+
+.khd-comp-meta .v,
+.khd-comp-meta .v a {
+  text-align: left;
+}
+
+.khd-comp-meta .k {
+  color: #6b7280;
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.khd-comp-meta .v {
+  color: var(--badge-green-bg);
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.khd-comp-meta .v a {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.khd-comp-notes {
+  margin-top: 0;
+  grid-column: 3;
+  grid-row: 2 / span 2;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+}
+
+.khd-comp-left,
+.khd-comp-notes,
+.khd-tl-title,
+.khd-tl-controls {
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.khd-comp-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Timeline lives in column 5 of the parent grid */
+.khd-tl-title {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: start;
+  font-weight: 500;
+  color: var(--ut-body-ink);
+  align-self: baseline;
+  font-size: clamp(14px, 1.9vmin, 18px);
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  border-left: 1px solid var(--border);
+  padding-left: 10px;
+  padding-right: 10px;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.khd-tl-controls {
+  grid-column: 4;
+  grid-row: 2 / span 2;
+  background: transparent;
+  padding: 0 0 0 16px;
+  border-left: 1px solid var(--border);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.khd-tl-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.khd-tl-controls .khd-tl-row+.khd-tl-row {
+  margin-top: 8px;
+}
+
+.khd-tl-row .kh-section {
+  margin: 0;
+}
+
+.khd-picker__label {
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 4px;
+}
+
+.khd-field.small .khd-field__label {
+  margin: 0;
+  margin-right: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.khd-picker__label {
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 4px;
+}
+
+.khd-compare-summary h4 {
+  margin: 8px 0 8px;
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--ut-body-ink);
+}
+
+.khd-summary-title {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  text-align: center;
+  background: #fff;
+  min-height: var(--khd-summary-title-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.khd-summary-title::before,
+.khd-summary-title::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 36%;
+  height: 1px;
+  background: var(--border);
+}
+
+.khd-summary-title::before {
+  left: 0;
+}
+
+.khd-summary-title::after {
+  right: 0;
+}
+
+.khd-summary-title__label {
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  padding: 0 10px;
+}
+
+.khd-summary-table {
+  position: relative;
+}
+
+.khd-summary-table .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1.2fr;
+  gap: 8px;
+  /*padding: 8px 0;*/
+  border-bottom: none;
+  font-size: var(--base-font);
+  color: var(--ut-body-ink);
+  align-items: center;
+  /* align-items: baseline; */
+}
+
+.khd-summary-table .khd-cat-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1.2fr;
+  /* same as .row */
+  gap: 8px;
+  padding: 8px 0;
+  align-items: center;
+  /* vertical centering within the full category block */
+}
+
+/* Category-level separators only for the whole block */
+.khd-summary-table .khd-cat-group {
+  font-size: var(--base-font);
+}
+
+/* Add top border only from the second category block onward to avoid double border under the sticky header */
+.khd-summary-table .khd-cat-group+.khd-cat-group {
+  border-top: 1px solid var(--border);
+}
+
+.khd-summary-table .khd-cat-group:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+/* Center the spanned category cell content vertically */
+.khd-summary-table .cell.cat-span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.khd-summary-table .row.head {
+  font-weight: 700;
+  color: #374151;
+  background: #fafafa;
+  position: sticky;
+  top: var(--khd-summary-title-h);
+  z-index: 5;
+  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+  padding-top: 0;
+}
+
+.khd-summary-table .cell {
+  padding: 2px 4px;
+  text-align: center;
+}
+
+/* Ensure data values (excluding Forecaster Notes) use body ink color */
+.khd-summary-table .khd-cat-group .cell.met,
+.khd-summary-table .khd-cat-group .cell.sel,
+.khd-summary-table .khd-cat-group .cell.cmp,
+.khd-summary-table .khd-cat-group .cell.cat {
+  color: var(--ut-body-ink);
+}
+
+.khd-summary-table .row.head .cell .th {
+  font-weight: 700;
+}
+
+.khd-summary-table .row.head .cell .sub {
+  font-size: 12px;
+  color: var(--brand-primary);
+  font-weight: 600;
+}
+
+.khd-summary-table .cell.cat .cat-title {
+  font-weight: 700;
+  color: var(--ut-body-ink);
+}
+
+.khd-summary-table .cell.cat .cat-sub,
+.khd-summary-table .cell.cat .cat-lot {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+/* Empty state for comparison summary when no scenario is selected */
+.khd-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: var(--ut-body-ink);
+  font-size: var(--base-font);
+  font-weight: 500;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+/* Notes-only indication banner (replaces comparison table) */
+.khd-notes-only-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--ut-body-ink, #6b7280);
+  background: var(--surface-subtle, #f9fafb);
+  border-radius: 10px;
+  border: 1px dashed var(--border-color, #d1d5db);
+  min-height: 320px;
+  margin: 16px;
+}
+
+.khd-notes-only-banner svg {
+  color: var(--badge-blue-bg, #3b82f6);
+  opacity: 0.7;
+}
+
+.khd-notes-only-banner h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ut-heading-ink, #374151);
+}
+
+.khd-notes-only-banner p {
+  margin: 0;
+  font-size: var(--base-font, 0.85rem);
+  line-height: 1.55;
+  max-width: 400px;
+}
+
+
+/* Reuse a few KnowledgeHub helpers */
+.kh-empty {
+  color: var(--ut-body-ink);
+  padding: 12px 0;
+  font-size: var(--base-font);
+}
+
+.kh-section {
+  margin-bottom: max(1.6vmin, 16px);
+  font-size: var(--base-font);
+}
+
+/* Allow KnowledgeHub.css to control rail label visibility in collapsed state */
+
+/* Legend in toolbar: ensure it shrinks gracefully and doesn't overlap neighbors */
+.khd-toolbar .kh-legend {
+  flex-shrink: 2;
+  /* Shrink more readily than input fields */
+  min-width: 0;
+  gap: 8px;
+  /* Reduce gap slightly in tight toolbar */
+  overflow: hidden;
+}
+
+.khd-toolbar .kh-legend__item {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tooltip for the minimize button in Detailed view */
+.khd-min-tip {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  /* place near the right edge of cards section */
+  background: #fff;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.25;
+  z-index: 5;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: auto;
+  max-width: min(420px, calc(100% - 20px));
+  white-space: normal;
+  overflow-wrap: anywhere;
+  /* FIX: Remove fade/move animation to prevent initial right paint then center reflow.
+     Render once at the correct absolute position. */
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+.khd-min-tip::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -6px;
+  transform: translateY(-50%);
+  border-width: 6px;
+  border-style: solid;
+  border-color: transparent transparent transparent #fff;
+  filter: drop-shadow(-1px 0 0 rgba(0, 0, 0, 0.06));
+}
+
+/* --- Comparator & Timeline select look (match mock) --- */
+.khd-rightpanel .um-advselect__head {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: transparent;
+  /* remove gray chip */
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: none;
+  width: 100%;
+  /* make the control fill its field */
+  overflow: hidden;
+  /* prevent layout shift with long labels */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.khd-rightpanel .um-advselect__head.is-placeholder {
+  color: inherit;
+}
+
+.khd-rightpanel .um-advselect__head:hover,
+.khd-rightpanel .um-advselect__head:focus {
+  background: transparent;
+  /* keep background clear on hover/focus */
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+/* Ensure selects inside .khd-field honor the fixed width */
+.khd-field .um-advselect__head {
+  width: 100%;
+}
+
+/* ============================ */
+/* Fields & Labels (Consolidated)
+   Base field + label and context overrides grouped in one place. */
+.khd-field {
+  width: var(--khd-field-w);
+  min-width: var(--khd-field-w);
+  flex: 0 0 auto;
+}
+
+.khd-field.small {
+  width: 136px;
+  min-width: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+}
+
+/* Field label: base */
+.khd-field__label {
+  font-size: var(--base-font);
+  color: var(--ut-body-ink) !important;
+  margin: 0 0 4px;
+  font-weight: 600 !important;
+}
+
+/* Small field variant */
+.khd-field.small .khd-field__label {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  margin-right: 8px;
+  text-align: left;
+}
+
+/* Timeline controls (grid-aligned label) */
+.khd-tl-controls .khd-field__label {
+  grid-column: 1;
+  margin: 0;
+  text-align: left;
+  align-self: center;
+}
+
+/* Toolbar label (pill-aligned) */
+.khd-toolbar .khd-field__label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  line-height: 36px;
+  font-weight: 500;
+  padding-right: 2px;
+  white-space: nowrap;
+}
+
+
+/* Alignment tweaks: keep top row content visually aligned */
+.khd-compare-head {
+  align-content: start;
+}
+
+.khd-comp-right {
+  align-items: center;
+}
+
+/* Enable container queries for header to stack based on actual available width */
+.khd-compare-head {
+  container-type: inline-size;
+}
+
+/* Ensure comparator name truncates gracefully */
+.khd-comp-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Allow grid children to shrink instead of overflowing into neighbors */
+.khd-compare-head,
+.khd-comp-left,
+.khd-comp-details,
+.khd-tl-controls,
+.khd-tl-title {
+  min-width: 0;
+}
+
+/* Smaller height specifically for Timeline selects */
+.khd-tl-controls .um-advselect__head {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 10px;
+}
+
+/* Center-align text for comparator selects (Select Cycle / Select Scenario) */
+.khd-comp-controls .um-advselect__head {
+  text-align: center;
+}
+
+/* Timeline controls as a 2-column label|value grid (align left) */
+.khd-tl-controls {
+  display: grid;
+  grid-template-columns: max-content 132px;
+  column-gap: 8px;
+  /* match Status label↔dropdown gap */
+  row-gap: 8px;
+  /* Make each row align with outer grid rows 2 and 3 */
+  align-content: start;
+}
+
+.khd-tl-controls .khd-tl-row {
+  display: contents;
+}
+
+.khd-tl-controls .khd-field.small {
+  display: contents;
+}
+
+/* (moved khd-tl-controls field label to consolidated section) */
+/* Override earlier right-alignment; keep fixed equal width */
+.khd-tl-controls .khd-field.small .um-advselect__head {
+  grid-column: 2;
+  width: 128px;
+  margin: 0;
+  text-align: left;
+  align-self: center;
+}
+
+/* ================================ */
+/* Responsive behavior and stacking */
+/* ================================ */
+
+/* Gentle tightening before wrap to keep 90% layout at 100–110% zoom */
+@container (max-width: 1500px) {
+  .khd-compare-head {
+    --khd-tl-w: clamp(200px, 17vw, 240px);
+    gap: 12px 12px;
+  }
+}
+
+@container (max-width: 1360px) {
+  .khd-compare-head {
+    --khd-tl-w: clamp(188px, 16vw, 220px);
+  }
+
+  /* .khd-comp-title{ font-size: clamp(14px, 1.5vmin, 16px); } */
+  .khd-comp-controls {
+    gap: 6px 10px;
+  }
+
+  .khd-comp-controls .khd-field {
+    width: clamp(150px, 14vw, 200px);
+    min-width: 150px;
+    flex: 1 1 auto;
+  }
+
+  .khd-tl-controls .khd-field.small .um-advselect__head {
+    width: 132px;
+  }
+
+  .khd-tl-title {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  /* .khd-rightpanel .um-advselect__head{ font-size: 12px; } */
+}
+
+/* Extra tightening at common laptop widths to avoid any overlap */
+@container (max-width: 1280px) {
+  .khd-compare-head {
+    --khd-tl-w: clamp(176px, 15vw, 200px);
+  }
+
+  .khd-tl-controls {
+    grid-template-columns: max-content 124px;
+  }
+
+  .khd-tl-controls .khd-field.small .um-advselect__head {
+    width: 116px;
+  }
+
+  .khd-comp-controls .khd-field {
+    width: 148px;
+    min-width: 148px;
+    flex: 1 1 auto;
+  }
+
+  .khd-field.small {
+    width: 132px;
+    min-width: 116px;
+  }
+
+  /* .khd-comp-title{ font-size: clamp(12px, 1.4vmin, 15px); } */
+}
+
+/* Responsive Toolbar: stack left/right sections closer effectively on smaller laptops */
+@media (max-width: 1200px) {
+  .khd-toolbar {
+    grid-template-columns: 1fr;
+    height: auto;
+    gap: 12px;
+  }
+
+  .khd-toolbar__left {
+    width: 100%;
+    margin-right: 0;
+    justify-content: center;
+  }
+
+  .khd-toolbar__right {
+    width: 100%;
+    flex-wrap: wrap;
+    /* justify-content: space-evenly; */
+  }
+}
+
+/* Zoom/width tolerance: tighten layout slightly before we wrap/stack.
+   Helps 100–110% zoom keep the 90% layout without overlaps. */
+@container (max-width: 1400px) {
+
+  /* .khd-comp-title{ font-size: clamp(15px, 1.7vmin, 18px); } */
+  .khd-tl-title {
+    /* font-size: clamp(15px, 1.8vmin, 18px); */
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .khd-comp-controls {
+    gap: 8px;
+  }
+
+  .khd-comp-controls .khd-field {
+    width: clamp(160px, 14vw, 200px);
+    min-width: 150px;
+  }
+
+  .khd-field.small {
+    width: 136px;
+    min-width: 118px;
+  }
+
+  .khd-tl-controls .khd-field.small .um-advselect__head {
+    width: 136px;
+  }
+
+  /* .khd-rightpanel .um-advselect__head{ font-size: 13px; } */
+  /* .khd-meta-row{ font-size: var(--base-font, .9rem); } */
+}
+
+/* Earlier wrap: if space gets tight (e.g., higher zoom),
+   move the Timeline column below comparator instead of cropping */
+@media (max-width: 1240px) {
+
+  /* Keep the two main columns (cards | comparator) side-by-side; only adjust header */
+  .khd-compare-head {
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  }
+
+  /* Force visual order when the header wraps: comparator first, then timeline */
+  .khd-comp-controls {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  /* In wrap state, place meta, divider, and notes on row 2 (no spanning) */
+  .khd-comp-meta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .khd-comp-vdiv {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .khd-comp-notes {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .khd-tl-title {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .khd-tl-controls {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+
+  /* Allow top controls (title + selects) to wrap to next line if needed */
+  .khd-comp-controls {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+
+  /* Slightly smaller typography to preserve layout at 90% zoom */
+  /* .khd-comp-title{ font-size: clamp(17px, 2vmin, 20px); } */
+}
+
+/* Slightly rebalance columns on medium-large widths */
+@media (max-width: 928px) {
+
+  /* Main right-side grid stacks sooner when space is tight */
+  /* .khd-grid{ grid-template-columns: 1fr; } */
+  /* .khd-mid-divider{ display:none; } */
+  /* When stacked, fall back to page scroll instead of dual scrollbars */
+  .khd-cards-col,
+  .khd-rightpanel {
+    overflow: auto;
+    min-height: auto;
+  }
+
+  /* Slightly re-balance comparator layout before full stack */
+  .khd-compare-head {
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1.1fr) minmax(0, .9fr);
+  }
+
+  /* Let comparator fields shrink a bit but keep usability */
+  .khd-comp-controls .khd-field {
+    width: clamp(160px, 18vw, 180px);
+    min-width: 160px;
+  }
+
+  .khd-tl-controls .khd-field.small .um-advselect__head {
+    width: clamp(140px, 16vw, 180px);
+  }
+}
+
+/* Stack comparator and timeline when width is constrained */
+@media (max-width: 928px) {
+
+  /* Header switches to single column */
+  .khd-compare-head {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 12px;
+  }
+
+  .khd-compare-head>* {
+    min-width: 0;
+  }
+
+  /* Timeline moves below comparator; replace left divider with top divider */
+  .khd-comp-controls {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .khd-comp-details {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .khd-tl-title {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .khd-tl-controls {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+
+  /* Comparator controls can wrap under the title */
+  .khd-comp-controls {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+
+  .khd-comp-title {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .khd-comp-controls .khd-field {
+    flex: 1 1 clamp(160px, 45%, 220px);
+    width: auto;
+    min-width: 150px;
+  }
+
+  /* Details grid becomes a single column; hide vertical divider */
+  .khd-comp-details {
+    display: block;
+  }
+
+  .khd-comp-vdiv {
+    display: none;
+  }
+
+  /* Reset column/row placement when stacked; simple 2-col rows under meta */
+  .khd-comp-meta {
+    grid-column: auto;
+    grid-row: auto;
+    grid-template-columns: max-content 1fr;
+    grid-template-rows: auto auto auto;
+  }
+
+  .khd-comp-meta .khd-comp-name {
+    grid-column: 1 / span 2;
+    grid-row: 1;
+  }
+
+  .khd-comp-meta .khd-meta-row {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 8px;
+  }
+
+  .khd-comp-meta .khd-meta-row .k,
+  .khd-comp-meta .khd-meta-row .v {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .khd-comp-notes {
+    grid-column: auto;
+    grid-row: auto;
+    display: block;
+  }
+
+  /* Timeline rows can wrap; make selects fill their line */
+  .khd-tl-controls {
+    display: block;
+  }
+
+  .khd-tl-row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .khd-tl-controls .khd-field.small {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .khd-field.small .khd-field__label {
+    width: 100%;
+    margin: 0 0 4px;
+  }
+
+  .khd-tl-controls .khd-field.small .um-advselect__head {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/* Container-aware stacking: if the grid itself becomes narrow, stack columns */
+@container (max-width: 928px) {
+  .khd-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .khd-mid-divider {
+    display: none;
+  }
+
+  /* When stacked, avoid clipping and let the page scroll manage overflow */
+  .khd-cards-col,
+  .khd-rightpanel {
+    overflow: auto;
+    min-height: auto;
+  }
+}
+
+/* Container-aware stacking for the comparator header (independent of viewport width) */
+@container (max-width: 928px) {
+  .khd-compare-head {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 12px;
+  }
+
+  .khd-compare-head>* {
+    min-width: 0;
+  }
+
+  .khd-comp-controls {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .khd-comp-details {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .khd-tl-title {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .khd-tl-controls {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    border-left: none;
+    padding-left: 0;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+}
+
+/* Tighten spacing and controls on very small screens */
+@media (max-width: 640px) {
+  .khd-comp-controls {
+    gap: 8px;
+  }
+
+  .khd-rightpanel .um-advselect__head {
+    height: 34px;
+    min-height: 34px;
+  }
+
+  .khd-tl-controls .um-advselect__head {
+    height: 30px;
+    min-height: 30px;
+  }
+}
+
+/* Cards grid: collapse 3 cols -> 1 col on narrow widths */
+@media (max-width: 900px) {
+  .khd-card {
+    grid-template-columns: 1fr;
+  }
+
+  .khd-col--divider {
+    display: none;
+  }
+}
+
+/* Summary table: avoid overflow by enabling horizontal scroll on small screens */
+@media (max-width: 900px) {
+  .khd-summary-table {
+    overflow-x: auto;
+  }
+
+  .khd-summary-table .row {
+    min-width: 680px;
+  }
+}
+
+/* Multiselect dropdown: add breathing room around the action buttons bar */
+.popup-bar {
+  /* Increase spacing from the dropdown's rounded border */
+  margin: 10px 10px;
+  /* Add space between buttons and the bar's bottom border */
+  padding-bottom: 6px;
+}
+
+@media (max-width: 640px) {
+  .popup-bar {
+    margin: 10px 12px;
+    padding-bottom: 6px;
+  }
+}
+
+/* Remove top padding from the first option when a sticky action bar is present */
+/* .popup-menu>.popup-bar+.popup-option {
+  padding-top: 0;
+} */
+
+/* removed popup-selected chips styles */
+
+/* Chips inside the multiselect head (input field) */
+.um-advselect__head .head-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: visible;
+}
+
+.um-advselect__head .head-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: var(--ut-body-ink);
+}
+
+.um-advselect__head .head-chip__label {
+  line-height: 1;
+}
+
+.um-advselect__head .head-chip__x {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  color: #9ca3af;
+  position: relative;
+  justify-items: center;
+  align-items: center;
+  display: inline-flex;
+}
+
+.um-advselect__head .head-chip__x::before {
+  content: "×";
+  font-size: 12px;
+  line-height: 12px;
+}
+
+.um-advselect__head .head-chip:hover .head-chip__x {
+  color: var(--badge-red-bg);
+}
+
+/* Ensure the chevron stays visible and the chips don't collide */
+.um-advselect__head:has(.head-chips) {
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.um-advselect__head:has(.head-chips)>svg {
+  margin-left: auto;
+  align-self: flex-start;
+}
+
+/* Prevent dropdown menus from being clipped within the comparator panel */
+.khd-rightpanel .popup-menu,
+.khd-rightpanel .um-advselect__menu {
+  z-index: 10000;
+}
+
+/* Transparent backdrop over the right content when left pane is expanded.
+   Clicks on this backdrop collapse the pane; left pane sits above (z-index higher). */
+.khd-backdrop {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  /* Start after the left sidebar + divider + gap */
+  /* This prevents blocking clicks on the sidebar filters */
+  left: calc(max(var(--left-pct), 250px) + 1px + (var(--divider-gap) * 2));
+  /* Keep beneath the pane but above content */
+  z-index: 150;
+  /* below .kh-left (200), above content */
+  background: transparent;
+  /* no dimming, just click target */
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: default;
+  pointer-events: auto;
+}
+
+/* Toolbar dropdown look (outside cards): pill, light border, subtle placeholder */
+.khd-toolbar .um-advselect__head {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 9999px;
+  box-shadow: none;
+  color: var(--ut-body-ink);
+}
+
+.khd-toolbar .um-advselect__head.is-placeholder {
+  color: #9ca3af;
+}
+
+.khd-toolbar .um-advselect__head:hover,
+.khd-toolbar .um-advselect__head:focus {
+  background: #fff;
+  border-color: #e5e7eb;
+  box-shadow: none;
+}
+
+/* Biormarker split multi-line display */
+.khd-split-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+/* .khd-split-line { */
+/* font-size: 0.85em; */
+/* white-space: nowrap;
+  font-weight: 500;
+  line-height: 1.2;
+} */
+
+/* .cell.sel .khd-split-line {
+  color: var(--badge-blue-bg);
+}
+
+.cell.cmp .khd-split-line {
+  color: var(--badge-green-bg);
+} */
+
+.watermark {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  font-size: 72px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 9999;
+  letter-spacing: 2px;
+}

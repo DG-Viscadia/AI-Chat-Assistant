@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --------------------------------------------------
+   Override Tailwind Base Styles
+-------------------------------------------------- */
+@layer base {
+  /* Reset some default styles to avoid conflicts */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+/* --------------------------------------------------
+   Custom Components
+-------------------------------------------------- */
+@layer components {
+  .all-\[unset\] {
+    all: unset;
+  }
+}
+
+/* --------------------------------------------------
+   Animations
+-------------------------------------------------- */
+:root {
+  --animate-spin: spin 1s linear infinite;
+}
+
+.animate-fade-in {
+  animation: fade-in 1s var(--animation-delay, 0s) ease forwards;
+}
+
+.animate-fade-up {
+  animation: fade-up 1s var(--animation-delay, 0s) ease forwards;
+}
+
+.animate-marquee {
+  animation: marquee var(--duration) infinite linear;
+}
+
+.animate-marquee-vertical {
+  animation: marquee-vertical var(--duration) linear infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 8s infinite;
+}
+
+.animate-spin {
+  animation: var(--animate-spin);
+}
+
+/* --------------------------------------------------
+   Keyframes
+-------------------------------------------------- */
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------
+   Global scrollbar styling (project-wide)
+   Matches Knowledge Hub card radius and subtle thumb color
+-------------------------------------------------- */
+@layer base {
+  :root {
+    /* Use KHD card radius if present; fallback to 12px */
+    --scroll-radius: var(--khd-card-radius, 12px);
+    --scroll-size: 10px;
+    --scroll-thumb: #cbd5e1;     /* slate-300 */
+    --scroll-track: transparent; 
+  }
+
+  /* Firefox */
+  * {
+    scrollbar-width:thin;
+    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  }
+
+  /* WebKit/Blink */
+  *::-webkit-scrollbar {
+    width: var(--scroll-size);
+    height: var(--scroll-size);
+  }
+  *::-webkit-scrollbar-track {
+    background: var(--scroll-track);
+    border-radius: var(--scroll-radius);
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: var(--scroll-radius);
+    border: 2px solid transparent; /* creates padding effect */
+    background-clip: content-box;
+  }
+}

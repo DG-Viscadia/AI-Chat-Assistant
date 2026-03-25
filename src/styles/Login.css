@@ -1,0 +1,956 @@
+/* ===== Global reset for auth pages ===== */
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  font-family: 'Roboto', sans-serif;
+}
+
+/* ===== SINGLE SOURCE OF TRUTH for widths & OTP size ===== */
+:root {
+  --auth-form-max: 420px;
+  /* widen/narrow all auth forms */
+  --otp-w: 50px;
+  /* OTP box width  */
+  --otp-h: 50px;
+  /* OTP box height */
+  --req-popover-margin-left: 12px;
+  /* space from OTP right edge when placed beside */
+  --req-popover-margin-right: 12px;
+  /* space from page right when pinned to edge */
+  --req-popover-arrow-offset: 18px;
+}
+
+/* Base form wrapper (used by Login/Reset/NewPassword/Contact) */
+.auth-form,
+.login-form {
+  width: 100%;
+  max-width: var(--auth-form-max);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.9rem;
+  z-index: 2;
+}
+
+/* Headings & hints */
+.form-heading {
+  text-align: center;
+  font-size: 1rem;
+  color: #4b5563;
+  margin: 0 0 1rem 0;
+  font-weight: 400;
+}
+
+.hint {
+  font-size: .9rem;
+  margin: .25rem 0 0;
+}
+
+.hint.success {
+  color: #16a34a;
+}
+
+.hint.error {
+  color: #dc2626;
+}
+
+/* Field labels */
+.field-label {
+  font-weight: 600;
+  color: #374151;
+  font-size: 1.1rem;
+  margin: .25rem 0 .25rem;
+}
+
+.pw-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: .25rem;
+}
+
+/* Smaller “Requirements” link */
+.req-toggle {
+  font-size: .85rem;
+}
+
+/* ===== Inputs & textarea ===== */
+.auth-form input,
+.auth-form textarea,
+.login-form input,
+.login-form textarea,
+.contact-card input,
+.contact-card textarea {
+  width: 100%;
+  height: 3rem;
+  padding: 0.6rem 1rem;
+  border: 1.5px solid #d1d5db;
+  border-radius: 0.8rem;
+  font-size: 0.9rem;
+  background: #fff;
+  color: #111827;
+  box-sizing: border-box;
+}
+
+.auth-form input:focus,
+.auth-form textarea:focus,
+.login-form input:focus,
+.login-form textarea:focus,
+.contact-card input:focus,
+.contact-card textarea:focus {
+  outline: none;
+  border-color: #bd302b;
+  box-shadow: 0 0 0 2px rgba(189, 48, 43, .28);
+}
+
+.auth-form textarea,
+.login-form textarea,
+.contact-card textarea {
+  height: auto;
+}
+
+/* ===== NewPassword page spacing tweaks (scoped) ===== */
+.auth-form.np-form {
+  /* shrink the default vertical spacing between direct children
+     (OTP text → OTP boxes → divider → header → inputs) */
+  gap: 0.55rem;
+  /* was .9rem */
+}
+
+.auth-form.np-form .field-label {
+  color: #111827;
+  /* "New password" header */
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.auth-form.np-form .section-divider {
+  /* make the single divider tighter */
+  margin: .45rem 0;
+  /* was .6rem */
+}
+
+.auth-form.np-form .form-actions {
+  /* add breathing room before the Submit/Cancel row */
+  margin-top: 1.5rem;
+}
+
+/* Optional: micro-tuning for the OTP area if you want it slightly tighter */
+.auth-form.np-form .otp-actions {
+  margin: .2rem 0 .45rem;
+}
+
+.auth-form.np-form .otp-subtitle strong {
+  color: #111827;
+  /* the email inside the OTP message */
+  font-weight: 600;
+  /* keep emphasis without overpowering */
+}
+
+/* ===== PasswordInput (eye + validation) ===== */
+.password-field {
+  position: relative;
+  width: 100%;
+  /* Ensure touch events work on iOS */
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.password-field input,
+.password-field>input,
+.password-field input[type="password"] {
+  width: 100% !important;
+  height: 3rem;
+  box-sizing: border-box;
+  /* Base input styles - CRITICAL for visibility */
+  padding: 0.6rem 3.5rem 0.6rem 1rem;
+  border: 1.5px solid #d1d5db;
+  border-radius: 0.8rem;
+  font-size: 0.9rem;
+  background: #fff;
+  color: #111827;
+  /* Ensure input is interactive on iOS */
+  position: relative;
+  z-index: 1;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: manipulation;
+}
+
+.password-field input:focus,
+.password-field>input:focus,
+.password-field input[type="password"]:focus {
+  outline: none;
+  border-color: #bd302b;
+  box-shadow: 0 0 0 2px rgba(189, 48, 43, .28);
+}
+
+.eye-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0;
+  /* Ensure button is clickable but doesn't block input on iOS */
+  z-index: 2;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.eye-btn:hover {
+  color: #374151;
+}
+
+.validation-pill {
+  position: absolute;
+  right: 44px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e5e7eb;
+  border: none;
+  color: #6b7280;
+  /* Prevent blocking input interaction */
+  pointer-events: none;
+  z-index: 2;
+}
+
+.validation-pill.ok {
+  background: #16a34a;
+  color: #fff;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, .15);
+}
+
+.validation-pill.bad {
+  background: #dc2626;
+  color: #fff;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, .12);
+}
+
+/* ===== Generic link-style buttons (Resend OTP & Attach files) ===== */
+.text-link,
+.attach-link,
+.link-btn.resend,
+.resend-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-size: .875rem;
+  color: #6b7280;
+  text-decoration: underline;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.text-link:hover,
+.attach-link:hover,
+.link-btn.resend:hover,
+.resend-link:hover {
+  color: #bd302b;
+}
+
+/* Paperclip attach link + hidden file input */
+.attach-wrap {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Attachments list & removable pills */
+.file-list {
+  font-size: .85rem;
+  color: #6b7280;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .6rem;
+}
+
+.file-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  padding: .2rem .4rem .2rem .55rem;
+}
+
+.file-pill .name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-pill .remove {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0;
+}
+
+.file-pill .remove:hover {
+  color: #bd302b;
+}
+
+/* Forgot/Remember row (Login) */
+.form-extra {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  margin: .25rem 0;
+  font-size: .875rem;
+}
+
+.forgot-link {
+  color: #bd302b;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  cursor: pointer;
+  user-select: none;
+  color: #374151;
+}
+
+.checkbox-label input[type="checkbox"] {
+  display: none;
+}
+
+.custom-checkbox {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #bd302b;
+  border-radius: 3px;
+  display: inline-block;
+  position: relative;
+  transition: all .2s;
+}
+
+.checkbox-label input[type="checkbox"]:checked+.custom-checkbox {
+  background: #fff;
+  border-color: #bd302b;
+}
+
+.checkbox-label input[type="checkbox"]:checked+.custom-checkbox::after {
+  content: "✓";
+  position: absolute;
+  top: -2px;
+  left: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #bd302b;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-secondary {
+  width: 100%;
+  height: 3rem;
+  border-radius: .5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  border: none;
+  background: #bd302b;
+  color: #fff;
+  transition: background-color .2s ease;
+}
+
+.btn-primary:hover {
+  background: #a42824;
+}
+
+.btn-secondary {
+  border: 1px solid #d1d5db;
+  background: #eef2f7;
+  color: #111827;
+}
+
+/* Support link (Login) */
+.support-link {
+  margin-top: .5rem;
+  display: block;
+  text-align: center;
+  font-size: .85rem;
+  color: #6b7280;
+  text-decoration: none;
+}
+
+.support-link:hover {
+  text-decoration: underline;
+}
+
+/* Two-button row */
+.form-actions.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* Divider — visible, tighter margins */
+.section-divider {
+  border: none;
+  height: 1.5px;
+  background: #e5e7eb;
+  margin: .6rem 0;
+}
+
+/* ===== OTP ===== */
+.otp-subtitle {
+  text-align: left;
+  color: #4b5563;
+  font-size: .9rem;
+  margin: 0 0 0;
+}
+
+/* First & last boxes stay at the same start/end; spacing grows between them */
+.otp-grid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0;
+  margin-top: .25rem;
+}
+
+/* IMPORTANT: override generic .auth-form input padding/height for OTP boxes */
+.auth-form .otp-box {
+  width: var(--otp-w);
+  height: var(--otp-h);
+  padding: 0;
+  /* overrides the 1rem horizontal padding */
+  margin: 0;
+  box-sizing: border-box;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  border: 1.5px solid #d1d5db;
+  border-radius: .6rem;
+  outline: none;
+}
+
+.auth-form .otp-box:focus {
+  border-color: #bd302b;
+  box-shadow: 0 0 0 2px rgba(189, 48, 43, .28);
+}
+
+.otp-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: .25rem 0 .5rem;
+  flex-wrap: wrap;
+}
+
+/* make the resend message take a full row under the button */
+.otp-actions .otp-resend {
+  flex-basis: 100%;
+  margin: .15rem 0 0;
+}
+
+.otp-subtitle.error {
+  color: #dc2626;
+}
+
+/* even smaller on tiny screens */
+@media (max-width:480px) {
+  :root {
+    --otp-w: 28px;
+    --otp-h: 40px;
+  }
+}
+
+/* ===== Requirements POPUP (popover) ===== */
+.req-anchor {
+  position: relative;
+}
+
+.req-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: #bd302b;
+  font-weight: 400;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.req-toggle .req-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+}
+
+.req-popover {
+  position: absolute;
+  /* JS switches to fixed */
+  right: 0;
+  top: auto;
+  width: 420px;
+  max-width: 90vw;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: .75rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .14);
+  padding: .75rem .9rem 1rem .9rem;
+  z-index: 50;
+}
+
+/* Fixed placement + unlimited height */
+.req-popover.right-pinned,
+.req-popover.beside-otp {
+  position: fixed !important;
+  bottom: auto !important;
+  max-height: none;
+  overflow: visible;
+}
+
+/* Default: no arrow */
+.req-popover::before,
+.req-popover::after {
+  content: none;
+}
+
+/* Arrow only when pinned over OTP */
+.req-popover.right-pinned {
+  overflow: visible;
+}
+
+.req-popover.right-pinned::before,
+.req-popover.right-pinned::after {
+  content: "";
+  position: absolute;
+  left: var(--arrow-x);
+  /* set inline by JS to the icon center */
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  border-style: solid;
+  border-width: 8px 8px 0 8px;
+  /* upward pointing */
+}
+
+.req-popover.right-pinned::before {
+  bottom: -8px;
+  border-color: #e5e7eb transparent transparent transparent;
+  /* outline */
+}
+
+.req-popover.right-pinned::after {
+  bottom: -7px;
+  border-color: #fff transparent transparent transparent;
+  /* fill */
+}
+
+/* Beside OTP → hide arrow */
+.req-popover.beside-otp::before,
+.req-popover.beside-otp::after {
+  content: none;
+}
+
+.req-title {
+  font-weight: 700;
+  color: #6b7280;
+  margin: 0 0 .8rem 0;
+}
+
+.req-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  row-gap: .45rem;
+}
+
+.req-item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: #374151;
+  font-size: .95rem;
+}
+
+.req-item .icon {
+  width: 18px;
+  text-align: center;
+}
+
+.req-item.valid {
+  color: #16a34a;
+}
+
+.req-item.valid .icon {
+  color: #16a34a;
+}
+
+.req-item.invalid {
+  color: #bd302b;
+}
+
+.req-item.invalid .icon {
+  color: #bd302b;
+}
+
+
+/* === Contact card (Contact Us) === */
+.contact-wrapper {
+  width: 100%;
+  max-width: var(--auth-form-max);
+}
+
+.contact-card {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #eef2f7;
+  border-radius: 1rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .08);
+  padding: 1.25rem 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-sizing: border-box;
+}
+
+.contact-title {
+  text-align: center;
+  color: #bd302b;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 .25rem 0;
+}
+
+.lp-content .contact-card {
+  width: 100%;
+}
+
+/* Responsive */
+@media (max-width:768px) {
+
+  .auth-form,
+  .login-form {
+    max-width: 90vw;
+    padding-bottom: 6rem;
+  }
+
+  .otp-grid {
+    justify-content: center;
+  }
+}
+
+/* Hide built-in password reveal/clear icons */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+input[type="password"]::-webkit-textfield-decoration-container {
+  display: none;
+}
+
+input[type="password"]::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+  pointer-events: none;
+}
+
+input[type="password"] {
+  -webkit-appearance: none;
+  appearance: none;
+  /* Additional iOS fixes */
+  -webkit-text-security: disc;
+  /* Ensure password masking works */
+}
+
+/* ===== Button spinner + light overlay for login ===== */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.btn-primary.is-loading {
+  position: relative;
+  pointer-events: none;
+}
+
+.btn-primary.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .65);
+  border-top-color: #fff;
+  animation: spin .9s linear infinite;
+}
+
+.loading-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, .55);
+  backdrop-filter: blur(1px);
+  z-index: 3;
+}
+
+.loading-card {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  background: #fff;
+  color: #374151;
+  border: 1px solid #eef2f7;
+  border-radius: .75rem;
+  padding: .65rem .9rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+  font-weight: 600;
+}
+
+.loading-card .spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid #bd302b33;
+  border-top-color: #bd302b;
+  animation: spin 1s linear infinite;
+}
+
+/* ===== Generic modal (Contact Us success) ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(17, 24, 39, .45);
+  z-index: 1000;
+}
+
+.modal-card {
+  width: min(92vw, 440px);
+  background: #fff;
+  border: 1px solid #eef2f7;
+  border-radius: 1rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .2);
+  padding: 1.1rem 1.25rem 1.25rem;
+  text-align: center;
+}
+
+.modal-card h3 {
+  margin: 0 0 .35rem 0;
+  font-size: 1;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.modal-card p {
+  margin: .25rem 0 1rem 0;
+  font-weight: 400;
+  color: var(--ink);
+  font-size: var(--base-font);
+}
+
+/* Default (two buttons): keep grid */
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  font-size: var(--base-font);
+}
+
+/* Single-button row */
+.modal-actions.one {
+  display: flex;
+  justify-content: center;
+  gap: .75rem;
+  font-size: var(--base-font);
+}
+
+.modal-actions.one .btn-primary,
+.modal-actions.one .btn-secondary {
+  width: 10rem;
+  height: 36px;
+  /* min-width: 160px; */
+  padding: 0.6rem 1rem;
+  font-size: var(--base-font);
+}
+
+
+/* ===== NewPassword success modal overlay on right pane only ===== */
+.np-pane {
+  position: relative;
+}
+
+/* Reuse .modal-backdrop/.modal-card, but constrain to the pane & blur background */
+.lp-shell .modal-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, .55);
+  backdrop-filter: blur(1.2px);
+  z-index: 1000;
+}
+
+/* Backdrop fills ONLY the right pane */
+.lp-content>.modal-backdrop {
+  position: absolute;
+  /* overrides global fixed */
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, .55);
+  backdrop-filter: blur(1.2px);
+  z-index: 1000;
+}
+
+/* Blur the form area when its own modal is present (but not the modal)
+html.modal-open .lp-content:has(> .modal-backdrop) > *:not(.modal-backdrop){
+  filter: blur(0.3px);
+  opacity: .6;
+  pointer-events: none;
+  transition: filter .15s ease, opacity .15s ease;
+} */
+
+/* Blur the right pane (logo, wave, and content) when a modal is present */
+html.modal-open .lp-right:has(.lp-content > .modal-backdrop) .lp-logo,
+html.modal-open .lp-right:has(.lp-content > .modal-backdrop) .lp-wave,
+html.modal-open .lp-right:has(.lp-content > .modal-backdrop) .lp-content>*:not(.modal-backdrop) {
+  filter: blur(0.3px);
+  opacity: .6;
+  pointer-events: none;
+  transition: filter .15s ease, opacity .15s ease;
+}
+
+/* Center the single action button in New Password success modal */
+.np-pane .modal-card .modal-actions {
+  display: flex;
+  /* override grid */
+  justify-content: center;
+  /* center horizontally */
+  align-items: center;
+  gap: .75rem;
+}
+
+/* Make modal buttons auto-width inside the card (override global width:100%) */
+.np-pane .modal-card .btn-primary,
+.np-pane .modal-card .btn-secondary {
+  width: auto;
+  min-width: 160px;
+  /* nice touch target */
+  padding: 0.6rem 1rem;
+}
+
+/* ===== Contact Us success modal overlay on right pane only ===== */
+.cu-pane {
+  position: relative;
+}
+
+.cu-pane .modal-backdrop {
+  position: absolute;
+  /* instead of fixed */
+  inset: 0;
+  /* fill only the right content area */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, .55);
+  /* same look as logging overlay */
+  backdrop-filter: blur(1.2px);
+  z-index: 1000;
+}
+
+/* Attachment helper text + warnings */
+.attach-note {
+  font-size: .8rem;
+  color: #6b7280;
+  /* neutral gray */
+  margin-top: .2rem;
+}
+
+/* Put note, warning, and list on their own lines inside the attach row */
+.attach-wrap .attach-note,
+.attach-wrap .file-list {
+  flex-basis: 100%;
+}
+
+.attach-note.error {
+  color: #dc2626;
+}
+
+.attach-wrap .attach-error {
+  margin-top: .2rem;
+  /* gap under the note */
+}
+
+.btn-primary:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}

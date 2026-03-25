@@ -1,0 +1,211 @@
+/* src/styles/PBIStoryboards.css - MATCHING REPORT AUTOMATION */
+
+:root {
+  /* Dimensions & Spacing specific to cards if needed, otherwise inherited */
+  --pbs-card-height: 15rem;
+  /* Match --ra-card-height */
+  --pbs-card-width: 20rem;
+  /* Match --ra-card-width */
+  --pbs-icon-size: 48px;
+  /* Reduced to match original consistent size */
+}
+
+/* ===== MAIN CONTAINER (Matches .ra-container) ===== */
+.pbs-root {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--header-h, 80px) - var(--footer-h, 60px));
+  background-color: #f6f7f9;
+  color: var(--data-ink);
+  font-family: 'Roboto', Arial, sans-serif;
+  padding: clamp(12px, 1.5vw, 20px);
+  position: relative;
+  width: 95%;
+  margin: 0 auto;
+}
+
+/* ===== PAGE HEADER (Matches .ra-header) ===== */
+.pbs-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: clamp(11px, 1.4vw, 17px);
+  padding-bottom: 11px;
+  border-bottom: 1px solid #E4E4E4;
+  width: 100%;
+  z-index: 2;
+}
+
+.pbs-title {
+  font-size: clamp(20px, 2.5vw, 26px);
+  font-weight: 600;
+  color: #BD302B;
+  line-height: 1;
+  text-align: left;
+  letter-spacing: normal;
+  margin: 0;
+}
+
+/* ===== GRID LAYOUT (Matches .ra-category-grid) ===== */
+.pbs-grid {
+  display: flex;
+  /* Changed from grid to flex for better centering with fixed gaps */
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+  /* Reduced gap */
+  padding: 24px 0;
+  margin-top: 20px;
+  max-width: 100%;
+  animation: fadeInUp 0.6s ease both;
+}
+
+/* ===== CARDS UI (Matches .ra-category-card) ===== */
+.pbs-card {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+  padding: clamp(24px, 3.5vw, 36px) clamp(20px, 3vw, 32px);
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border: 2px solid #e5e7eb;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  height: var(--pbs-card-height);
+  width: var(--pbs-card-width);
+  /* Fixed width for consistency */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  text-decoration: none !important;
+  /* Force remove underline */
+}
+
+.pbs-card:visited,
+.pbs-card:active,
+.pbs-card:link {
+  text-decoration: none !important;
+}
+
+/* Hover Effects */
+.pbs-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(189, 48, 43, 0.08) 0%, rgba(189, 48, 43, 0) 100%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.pbs-card:hover {
+  border-color: #bd302b;
+  box-shadow: 0 12px 32px rgba(189, 48, 43, 0.15);
+  transform: translateY(-6px) scale(1.02);
+  text-decoration: none !important;
+}
+
+.pbs-card:hover::before {
+  opacity: 1;
+}
+
+/* Icon Styling */
+.pbs-icon-wrapper {
+  color: #9ca3af;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  z-index: 1;
+  padding: 16px;
+  background: #f8f9fa;
+  border-radius: 16px;
+}
+
+.pbs-icon {
+  width: var(--pbs-icon-size);
+  height: var(--pbs-icon-size);
+  transition: transform 0.35s ease;
+}
+
+.pbs-card:hover .pbs-icon-wrapper {
+  color: #bd302b;
+  transform: scale(1.1);
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(189, 48, 43, 0.15);
+}
+
+/* Label Styling (Matches .ra-category-label) */
+.pbs-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  margin: 0;
+  transition: color 0.25s ease;
+  line-height: 1.4;
+  z-index: 1;
+}
+
+.pbs-card:hover .pbs-label {
+  color: #bd302b;
+}
+
+.pbs-sub {
+  font-weight: 400;
+  font-size: 13px;
+  display: block;
+  margin-top: 4px;
+}
+
+/* Disabled card — no access */
+.pbs-card.pbs-card--disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  pointer-events: none;
+  filter: grayscale(0.5);
+}
+.pbs-card.pbs-card--disabled:hover {
+  transform: none;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+.pbs-card.pbs-card--disabled:hover::before {
+  opacity: 0;
+}
+.pbs-card.pbs-card--disabled:hover .pbs-label {
+  color: inherit;
+}
+
+/* Background Wave (Matches .ra-wave) */
+.pbs-wave {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 60px;
+  /* var(--footer-h) approx */
+  height: 36vh;
+  background-image: url("../assets/Flow1.png");
+  background-repeat: no-repeat;
+  background-position: bottom center;
+  background-size: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

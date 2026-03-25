@@ -1,0 +1,37 @@
+/* LoggedInParent.css */
+
+/* default so nothing breaks before JS measures */
+:root {
+  --app-viewport-h: 100dvh;
+  /* Add fallbacks to prevent calc() failure */
+  --header-h: 80px;
+  --footer-h: 60px;
+}
+
+.li-shell {
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #f5f6f8;
+}
+
+/* ✅ Make the “usable app height” = viewport − header − footer */
+.li-main {
+  /* This var is what all pages will use */
+  --app-viewport-h: calc(100dvh - var(--header-h) - var(--footer-h));
+
+  /* Main area gets that exact height */
+  block-size: var(--app-viewport-h);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* important for nested flex children */
+  overflow: auto;
+  /* scroll only inside main */
+}
+
+/* Optional utility: any child can opt-in to fill the app viewport */
+.fill-app-viewport {
+  block-size: var(--app-viewport-h);
+}
