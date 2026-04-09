@@ -776,14 +776,19 @@ function transformChartData(rawResponse) {
  * Send user query to AI assistant backend
  * Payload: { message }
  */
-export async function sendAssistantQuery(message ,sessionId) {
+export async function sendAssistantQuery(message, sessionId, accessToken, userEmail) {
     const url = normalizeUrl(ASSISTANT_API_BASE_URL, "/assistant/query");
 
     return await apiRequest(
         url,
         {
             method: "POST",
-            body: { message, session_id: sessionId  },
+            body: {
+                message,
+                session_id: sessionId,
+                access_token: accessToken,
+                user_email: userEmail
+            },
             headers: {
                 "Content-Type": "application/json"
             }
